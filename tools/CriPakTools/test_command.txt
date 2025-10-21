@@ -1,0 +1,5 @@
+# unpack
+YACpkTool.exe DATA.CPK
+
+# repack all file with LAYLA compression codec (very slow)
+YACpkTool.exe -P -i DATA --codec LAYLA -o DATA_new.CPK

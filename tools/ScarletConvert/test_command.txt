@@ -1,0 +1,2 @@
+# Extract *.gxt => *.png
+ScarletTestApp.exe DATA_extract -o gxt_extract

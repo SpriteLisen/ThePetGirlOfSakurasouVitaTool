@@ -1,0 +1,9 @@
+# Extract a cpk file
+YACpkTool.exe DATA.cpk DATA_extract
+
+# Pack folder to *.cpk file
+YACpkTool.exe -P -i DATA -o DATA_new.cpk
+
+
+# Use LAYLA to pack a compression *.cpk file
+YACpkTool.exe -P -i DATA --codec LAYLA -o DATA_new.cpk

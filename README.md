@@ -6,7 +6,8 @@
 
 ### Format Desc
 
-| Format       | Des                                                                                                                                                                                                                                                                             |
-|--------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Format       | Des                                                                                                                                                                                                                                                                    |
+|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | *.gxt, *.loc | Image File format, can use [ScarletConvert](tools/ScarletConvert) to extract => png (actually, *.loc is a *.gxt file) <br/><br/> *.png can use [ImageMagick](tools/ImageMagick) convert *.png => *.tga first, then use [psp2gxt](tools/psp2gxt) convert *.tga => *.gxt |
-| *.cpk        | Total compression pack file, can use [YACpkTool](tools/YACpkTool) to extract & repack                                                                                                                                                                                           |
+| *.cpk        | Total compression pack file, can use [YACpkTool](tools/YACpkTool) to extract & repack                                                                                                                                                                                  |
+| *.ssb        | Script File (not find edit function)                                                                                                                                                                                                                                   |

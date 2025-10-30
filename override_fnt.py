@@ -173,27 +173,57 @@ def update_font_with_partial_tbl(original_fnt_path, tbl_path, ttf_path, output_f
     return font_data
 
 
-if __name__ == "__main__":
-    config = {
-        "original_fnt": "fnt/game_data/psv_ja/font_m.fnt",
-        "tbl_file": "change_mapping.tbl",
-        "ttf_file": "fnt/ttf/WenQuanDengKuanWeiMiHei.ttf",
-        "output_fnt": "fnt/game_data/psv_ch/font_m.fnt",
-        "char_width": 28,
-        "char_height": 28,
-        "bpp": 4,
-        "mapping_offset": 0x10,
-        "glyph_data_offset": 0x20010
-    }
+tbl_path = "fnt/merged.tbl"
+ttf_path = "fnt/ttf/WenQuanDengKuanWeiMiHei.ttf"
 
-    updated_data = update_font_with_partial_tbl(
-        original_fnt_path=config["original_fnt"],
-        tbl_path=config["tbl_file"],
-        ttf_path=config["ttf_file"],
-        output_fnt_path=config["output_fnt"],
-        char_width=config["char_width"],
-        char_height=config["char_height"],
-        bpp=config["bpp"],
-        mapping_offset=config["mapping_offset"],
-        glyph_data_offset=config["glyph_data_offset"]
-    )
+m_size = 28
+s_size = 20
+default_bpp = 4
+
+m_fnt_name = "font_m.fnt"
+s_fnt_name = "font_s.fnt"
+
+start_offset = 0x10
+end_offset = 0x20010
+
+if __name__ == "__main__":
+    configs = [
+        # middle fnt config
+        {
+            "original_fnt": f"fnt/game_data/psv_ja/{m_fnt_name}",
+            "tbl_file": tbl_path,
+            "ttf_file": ttf_path,
+            "output_fnt": f"fnt/game_data/psv_ch/{m_fnt_name}",
+            "char_width": m_size,
+            "char_height": m_size,
+            "bpp": default_bpp,
+            "mapping_offset": start_offset,
+            "glyph_data_offset": end_offset
+        },
+
+        # small fnt config
+        {
+            "original_fnt": f"fnt/game_data/psv_ja/{s_fnt_name}",
+            "tbl_file": tbl_path,
+            "ttf_file": ttf_path,
+            "output_fnt": f"fnt/game_data/psv_ch/{s_fnt_name}",
+            "char_width": s_size,
+            "char_height": s_size,
+            "bpp": default_bpp,
+            "mapping_offset": start_offset,
+            "glyph_data_offset": end_offset
+        }
+    ]
+
+    for config in configs:
+        updated_data = update_font_with_partial_tbl(
+            original_fnt_path=config["original_fnt"],
+            tbl_path=config["tbl_file"],
+            ttf_path=config["ttf_file"],
+            output_fnt_path=config["output_fnt"],
+            char_width=config["char_width"],
+            char_height=config["char_height"],
+            bpp=config["bpp"],
+            mapping_offset=config["mapping_offset"],
+            glyph_data_offset=config["glyph_data_offset"]
+        )

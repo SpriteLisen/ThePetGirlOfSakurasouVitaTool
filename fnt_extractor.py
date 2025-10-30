@@ -117,8 +117,8 @@ def extract_glyphs_to_png(file_path, output_dir, offset, width, height, bpp, pal
 
 
 if __name__ == "__main__":
-    file_path = "parse_data/psv_ja/font_m.fnt"
-    output_dir = "output_glyphs"
+    file_path = "fnt/game_data/psv_ja/font_m.fnt"
+    output_dir = "fnt/extract_glyphs"
     offset = 0x20010
     width = 28
     height = 28

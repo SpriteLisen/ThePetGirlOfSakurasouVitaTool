@@ -79,4 +79,4 @@ def parse_mapping_from_file(fnt_path, mapping_offset=0x10, data_length=0x20000):
 
 
 # 使用示例
-mappings = parse_mapping_from_file("parse_data/psp_ch/font_m.fnt", 0x10, 0x20000)
+mappings = parse_mapping_from_file("fnt/game_data/psp_ch/font_m.fnt", 0x10, 0x20000)

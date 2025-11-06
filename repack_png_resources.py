@@ -8,6 +8,7 @@ gxt_files = [
     "action_parts_game",
     "backlog_parts",
     "calendar_parts",
+    "calendar_font02",
     "common_font",
     "common_help_parts",
     "contest_index",
@@ -92,7 +93,7 @@ def compile_to_product(tga_file):
     if tga_file.stem in gxt_files or tga_file.name.startswith(common_file_gxt):
         convert_tga_to_gxt(tga_file)
     # To loc
-    elif tga_file.stem.startswith(LC_file_loc):
+    elif tga_file.stem.startswith(LC_file_loc) or tga_file.stem.startswith(LC_file_loc.lower()):
         convert_tga_to_gxt(tga_file, is_loc = True)
 
 

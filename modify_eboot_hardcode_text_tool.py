@@ -8,9 +8,14 @@ def text_to_utf8_bytes(text):
     将文本转换为UTF-8编码的字节
     """
     try:
-        return text.encode('utf-8'), None
+        # 处理转义字符，将 \n 转换为真正的换行符
+        processed_text = text.replace('\\n', '\n')
+        return processed_text.encode('utf-8'), None
     except UnicodeEncodeError as e:
         return None, f"UTF-8编码失败: {e}"
+    except UnicodeDecodeError:
+        # 如果转义解码失败，直接使用原文本
+        return text.encode('utf-8'), None
 
 
 def get_space_padding(original_bytes, target_length):

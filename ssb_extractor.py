@@ -3,6 +3,7 @@ import csv
 import os
 import glob
 from typing import Tuple
+from m_logger import *
 
 
 class SSBFileProcessor:
@@ -57,23 +58,23 @@ class SSBFileProcessor:
             os.makedirs(output_dir, exist_ok=True)
             output_csv = os.path.join(output_dir, f"{base_name}.csv")
 
-        print(f"正在处理文件: {input_file}")
+        log_info(f"正在处理文件: {input_file}")
 
         try:
             # 读取整个文件
             with open(input_file, 'rb') as f:
                 file_data = f.read()
 
-            print(f"文件大小: {len(file_data)} 字节")
+            log_info(f"文件大小: {len(file_data)} 字节")
 
             # 找到最后一个分隔符的位置
             separator_pos = self.find_last_separator_position(file_data)
 
             if separator_pos == -1:
-                print("错误: 未找到分隔符模式")
+                log_error("错误: 未找到分隔符模式")
                 return False
 
-            print(f"找到分隔符位置: 0x{separator_pos:08X}")
+            log_info(f"找到分隔符位置: 0x{separator_pos:08X}")
 
             # 指针记录表区域：从文件开始到分隔符之前
             pointer_table_data = file_data[:separator_pos]
@@ -82,7 +83,7 @@ class SSBFileProcessor:
             self.pointer_data = []
             pointer_count = len(pointer_table_data) // 4
 
-            print(f"指针表大小: {len(pointer_table_data)} 字节, 预计指针数量: {pointer_count}")
+            log_info(f"指针表大小: {len(pointer_table_data)} 字节, 预计指针数量: {pointer_count}")
 
             for i in range(0, len(pointer_table_data), 4):
                 if i + 4 > len(pointer_table_data):
@@ -103,7 +104,7 @@ class SSBFileProcessor:
                         processed_text = string_text.replace('\n', '_r')
                         self.pointer_data.append((i, actual_offset, processed_text))
 
-            print(f"成功提取 {len(self.pointer_data)} 个有效字符串")
+            log_succeed(f"成功提取 {len(self.pointer_data)} 个有效字符串")
 
             # 输出到CSV文件
             with open(output_csv, 'w', newline='', encoding='utf-8') as csvfile:
@@ -113,7 +114,7 @@ class SSBFileProcessor:
                 for pointer_offset, actual_offset, text in self.pointer_data:
                     csv_writer.writerow([f"0x{pointer_offset:08X}", text])
 
-            print(f"结果已保存到: {output_csv}")
+            log_info(f"结果已保存到: {output_csv}")
 
             # 在控制台显示一些统计信息
             self.display_statistics()
@@ -121,17 +122,17 @@ class SSBFileProcessor:
             return True
 
         except Exception as e:
-            print(f"处理文件时出错: {e}")
+            log_error(f"处理文件时出错: {e}")
             return False
 
     def display_statistics(self):
         """显示处理统计信息"""
         if not self.pointer_data:
-            print("没有找到有效数据")
+            log_warn("没有找到有效数据")
             return
 
-        print("\n=== 处理统计 ===")
-        print(f"总字符串数量: {len(self.pointer_data)}")
+        log_info("\n=== 处理统计 ===")
+        log_info(f"总字符串数量: {len(self.pointer_data)}")
 
         # 显示前几个字符串作为示例
         # print("\n前5个字符串示例:")
@@ -154,17 +155,17 @@ def batch_process_ssb_files(
     ssb_files = glob.glob(f"{input_dir}/*.ssb")
 
     if not ssb_files:
-        print("在 test_ssb 文件夹中未找到任何 .ssb 文件")
+        log_error(f"在 {input_dir} 文件夹中未找到任何 .ssb 文件")
         return
 
-    print(f"找到 {len(ssb_files)} 个 .ssb 文件，开始处理...")
-    print("=" * 50)
+    log_info(f"找到 {len(ssb_files)} 个 .ssb 文件，开始处理...")
+    log_info("=" * 50)
 
     success_count = 0
     failed_files = []
 
     for i, ssb_file in enumerate(ssb_files, 1):
-        print(f"\n[{i}/{len(ssb_files)}] ", end="")
+        log_info(f"\n[{i}/{len(ssb_files)}] ")
 
         # 生成输出文件名
         base_name = os.path.splitext(os.path.basename(ssb_file))[0]
@@ -178,17 +179,18 @@ def batch_process_ssb_files(
         else:
             failed_files.append(ssb_file)
 
-        print("-" * 30)
+        log_info("-" * 30)
 
     # 显示最终统计
-    print("\n" + "=" * 50)
-    print("批量处理完成!")
-    print(f"成功处理: {success_count}/{len(ssb_files)} 个文件")
+    log_info("\n" + "=" * 50)
+    log_info("批量处理完成!")
+    log_succeed(f"成功处理: {success_count}/{len(ssb_files)} 个文件")
 
     if failed_files:
-        print(f"失败的文件:")
+        log_info(f"失败的文件:")
         for failed_file in failed_files:
-            print(f"  - {failed_file}")
+            log_warn(f"  - {failed_file}")
+
 
 base_origin_dir = "scripts/ssb/origin"
 base_csv_dir = "scripts/ssb/parse"
@@ -199,16 +201,10 @@ configs = [
         "output_dir": f"{base_csv_dir}/psp_ch",
     },
     {
-        "input_dir": f"{base_origin_dir}/psp_ja",
-        "output_dir": f"{base_csv_dir}/psp_ja",
-    },
-    {
         "input_dir": f"{base_origin_dir}/psv_ja",
         "output_dir": f"{base_csv_dir}/psv_ja",
     }
 ]
-
-
 
 if __name__ == "__main__":
     for config in configs:

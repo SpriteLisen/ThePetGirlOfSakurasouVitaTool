@@ -93,8 +93,8 @@ class SSBFileProcessor:
                 pointer_value = struct.unpack('<I', pointer_table_data[i:i + 4])[0]
                 actual_offset = pointer_value * 4
 
-                # 检查指针是否指向有效区域（在文件范围内且大于分隔符位置）
-                if len(file_data) > actual_offset > separator_pos:
+                # 检查指针是否指向有效区域（在文件范围内且 >= 分隔符位置）
+                if len(file_data) > actual_offset >= separator_pos:
                     # 读取字符串
                     string_text, bytes_read = self.read_string_until_null(file_data, actual_offset)
 

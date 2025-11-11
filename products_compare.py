@@ -20,8 +20,8 @@ def binary_equal(file1, file2):
             for i in range(min_len):
                 if b1[i] != b2[i]:
                     log_error(f"Difference at offset 0x{offset + i:08X} ({offset + i}):")
-                    log_error(f"  {file1}: 0x{b1[i]:08X}")
-                    log_error(f"  {file2}: 0x{b2[i]:08X}")
+                    log_error(f"  {file1}: 0x{b1[i]:02X}")
+                    log_error(f"  {file2}: 0x{b2[i]:02X}")
                     return False
 
             if len(b1) != len(b2):
@@ -40,30 +40,66 @@ def compare_directories(dir1, dir2):
     dir1 = Path(dir1)
     dir2 = Path(dir2)
 
-    files1 = {f.name for f in dir1.iterdir() if f.is_file()}
-    files2 = {f.name for f in dir2.iterdir() if f.is_file()}
+    files1 = {f.name: f for f in dir1.iterdir() if f.is_file()}
+    files2 = {f.name: f for f in dir2.iterdir() if f.is_file()}
 
-    common_files = files1 & files2
+    common_files = files1.keys() & files2.keys()
+    only_in_dir1 = files1.keys() - files2.keys()
+    only_in_dir2 = files2.keys() - files1.keys()
 
-    assert len(files1) == len(files2), "File count mismatch: the number of files in both folders must be the same."
+    # 输出文件数量统计
+    log_info("== File Statistics ==")
+    log_info(f"Directory 1 ({dir1}): {len(files1)} files")
+    log_info(f"Directory 2 ({dir2}): {len(files2)} files")
+    log_info(f"Common files: {len(common_files)}")
+    log_info(f"Files only in directory 1: {len(only_in_dir1)}")
+    log_info(f"Files only in directory 2: {len(only_in_dir2)}")
 
-    log_info("== Comparing files ==")
-    for filename in sorted(common_files):
-        f1 = dir1 / filename
-        f2 = dir2 / filename
-        if binary_equal(f1, f2):
-            log_same(filename)
+    # 输出只在其中一个目录中存在的文件
+    if only_in_dir1:
+        log_warn("\n== Files only in directory 1 ==")
+        for filename in sorted(only_in_dir1):
+            log_warn(f"  {filename}")
+
+    if only_in_dir2:
+        log_warn("\n== Files only in directory 2 ==")
+        for filename in sorted(only_in_dir2):
+            log_warn(f"  {filename}")
+
+    # 比较共同文件
+    if common_files:
+        log_info("\n== Comparing common files ==")
+        compare_success = True
+
+        for filename in sorted(common_files):
+            f1 = files1[filename]
+            f2 = files2[filename]
+            if binary_equal(f1, f2):
+                log_same(filename)
+            else:
+                log_diff(filename)
+                compare_success = False
+
+        if compare_success:
+            log_succeed(f"Compared {len(common_files)} common files successfully.")
         else:
-            log_diff(filename)
-            assert False, "File do not match => {0}".format(filename)
+            log_error(f"Some files do not match in the {len(common_files)} common files.")
+            return False
+    else:
+        log_warn("No common files to compare.")
+        return False
 
-    log_info("Compared {0} files successfully.".format(len(files1)))
+    if only_in_dir1 or only_in_dir2:
+        log_warn("Comparison completed with missing files in one directory.")
+        return False
+
+    return True
 
 
 if __name__ == '__main__':
-    import sys
-
     if len(sys.argv) != 3:
         log_error("Usage: python products_compare_test.py <dir1> <dir2>")
+        sys.exit(1)
     else:
-        compare_directories(sys.argv[1], sys.argv[2])
+        success = compare_directories(sys.argv[1], sys.argv[2])
+        sys.exit(0 if success else 1)

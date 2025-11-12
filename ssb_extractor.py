@@ -33,6 +33,12 @@ class SSBFileProcessor:
 
     def read_string_until_null(self, data: bytes, start_pos: int) -> Tuple[str, int]:
         """从指定位置读取字符串，直到遇到0x00"""
+
+        # 指定读取的数据前一位不是 00, 则说明是错误数据, 从中间跳进去的
+        # 不理解为何原始数据中会有这种错误数据
+        if data[start_pos-1] != 0x00:
+            return '', 0
+
         string_bytes = []
         pos = start_pos
 
@@ -46,7 +52,8 @@ class SSBFileProcessor:
         try:
             string_text = bytes(string_bytes).decode('utf-8')
         except UnicodeDecodeError:
-            string_text = f"[无法解码的二进制数据: {bytes(string_bytes).hex()}]"
+            # string_text = f"[无法解码的二进制数据: {bytes(string_bytes).hex()}]"
+            return '', 0
 
         return string_text, pos - start_pos
 
@@ -59,6 +66,9 @@ class SSBFileProcessor:
             output_csv = os.path.join(output_dir, f"{base_name}.csv")
 
         log_info(f"正在处理文件: {input_file}")
+
+        is_append_end = False
+        is_end_split = False
 
         try:
             # 读取整个文件
@@ -99,10 +109,19 @@ class SSBFileProcessor:
                     string_text, bytes_read = self.read_string_until_null(file_data, actual_offset)
 
                     # 应用过滤条件
-                    if bytes_read > 0:
+                    # 需要满足正确的字节限定, 以及不在追加了结束分割之后的数据才进行记录
+                    if bytes_read > 0 and not is_end_split:
                         # 替换换行符为 _r
                         processed_text = string_text.replace('\n', '_r')
                         self.pointer_data.append((i, actual_offset, processed_text))
+
+                        # 追加了 end 标记
+                        if processed_text.startswith(" END   : ") and not is_append_end:
+                            is_append_end = True
+                        # 追加了结束分割标记
+                        elif is_append_end and not is_end_split and "-----------------------------------" in processed_text:
+                            is_end_split = True
+
 
             log_succeed(f"成功提取 {len(self.pointer_data)} 个有效字符串")
 

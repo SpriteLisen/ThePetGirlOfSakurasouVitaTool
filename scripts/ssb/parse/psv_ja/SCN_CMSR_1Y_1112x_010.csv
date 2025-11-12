@@ -453,4 +453,3 @@ Pointer Offset,Text Content
 0x00024140, END   : SCN_CMSR_1Y_1112x_010.est_r
 0x0002415C, END   : SCN_CMSR_1Y_1112x_010.sss_r
 0x00024174,-----------------------------------_r
-0x000273D8,50.hca

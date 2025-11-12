@@ -44,10 +44,10 @@ class SSBFileRebuilder:
             return padding_needed
 
         # 特定模式：只向上取整
-        elif line_number == 24 or (string_content.startswith(" START : ") or
-                                   string_content.endswith(".hca") or
-                                   string_content.startswith(" END   : ")):
-            return base_padding
+        # elif line_number == 24 or (string_content.startswith(" START : ") or
+        #                            string_content.endswith(".hca") or
+        #                            string_content.startswith(" END   : ")):
+        #     return base_padding
 
         # 其他情况：size / 4 + 1 向下取整
         else:
@@ -136,6 +136,9 @@ class SSBFileRebuilder:
                 # 2. 更新指针表并写入新字符串
                 line_number = 0
 
+                start_append_padding_mode = False
+                last_content = ''
+
                 for pointer_offset, text_content in csv_data:
                     line_number += 1
 
@@ -144,12 +147,22 @@ class SSBFileRebuilder:
                         log_warn(f"指针偏移 0x{pointer_offset:08X} 超出保留数据范围，跳过")
                         continue
 
+                    # 到脚本结尾就关闭补齐模式
+                    if start_append_padding_mode and text_content.startswith(" END   : "):
+                        start_append_padding_mode = False
+
                     # 编码字符串为UTF-8字节
                     text_bytes = text_content.encode('utf-8')
                     text_length = len(text_bytes)
 
                     # 计算需要的填充字节数
                     padding_needed = self.calculate_dynamic_padding(text_length, text_content, line_number)
+
+                    # 开启追加模式, 且连续两行都是文案, 同时连续两行不是相同文案时, 则多往前追加 4 bytes 的对齐数据
+                    append_padding = False
+                    if start_append_padding_mode and not last_content.endswith(".hca") and not text_content.endswith(".hca") and text_content != last_content:
+                        padding_needed += 4
+                        append_padding = True
 
                     # 计算新字符串的位置（以指针单位计算）
                     new_pointer_value = current_position // 4
@@ -167,8 +180,19 @@ class SSBFileRebuilder:
                         f.write(padding_bytes)
                         current_position += padding_needed
 
-                    log_info(f"行{line_number:3d}: 指针0x{pointer_offset:08X} -> 位置0x{current_position:08X} "
-                             f"(长度:{text_length}, 填充:{padding_needed})")
+                    # 看前面是否多追加了 padding
+                    if append_padding:
+                        last_content = ".hca"
+                    else:
+                        last_content = text_content
+
+                    # 忽略前置数据, 前置数据不开启补齐模式, 只有内容数据才进行补齐
+                    if not start_append_padding_mode and text_content.endswith(".hca"):
+                        start_append_padding_mode = True
+
+
+                    # log_info(f"行{line_number:3d}: 指针0x{pointer_offset:08X} -> 位置0x{current_position:08X} "
+                    #          f"(长度:{text_length}, 填充:{padding_needed})")
 
                 log_succeed(f"所有字符串写入完成，最终文件大小: {current_position} 字节")
 

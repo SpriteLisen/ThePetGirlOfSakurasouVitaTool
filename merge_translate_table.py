@@ -3,6 +3,8 @@ import csv
 import glob
 from m_logger import *
 
+# 跳过不处理的行数
+skip_lines = 49
 
 def process_csv_files(folder1, folder2, output_file):
     """
@@ -53,28 +55,28 @@ def process_csv_files(folder1, folder2, output_file):
             log_info(f"\n处理文件: {file_name}")
 
             try:
-                # 读取第一个文件（跳过前26行）
+                # 读取第一个文件
                 with open(file1_path, 'r', newline='', encoding='utf-8') as f1:
                     reader1 = csv.reader(f1)
                     rows1 = list(reader1)
 
-                # 读取第二个文件（跳过前26行）
+                # 读取第二个文件
                 with open(file2_path, 'r', newline='', encoding='utf-8') as f2:
                     reader2 = csv.reader(f2)
                     rows2 = list(reader2)
 
-                # 跳过前26行
-                if len(rows1) > 26:
-                    rows1 = rows1[26:]
+                # 跳过前 skip_lines 行
+                if len(rows1) > skip_lines:
+                    rows1 = rows1[skip_lines:]
                 else:
-                    log_warn(f"  ⚠️ 文件1行数不足26行，跳过")
+                    log_warn(f"  ⚠️ 文件1行数不足{skip_lines}行，跳过")
                     skipped_count += 1
                     continue
 
-                if len(rows2) > 26:
-                    rows2 = rows2[26:]
+                if len(rows2) > skip_lines:
+                    rows2 = rows2[skip_lines:]
                 else:
-                    log_warn(f"  ⚠️ 文件2行数不足26行，跳过")
+                    log_warn(f"  ⚠️ 文件2行数不足{skip_lines}行，跳过")
                     skipped_count += 1
                     continue
 
@@ -105,6 +107,10 @@ def process_csv_files(folder1, folder2, output_file):
 
                     # 跳过 ★★★ 备注内容
                     if "★★★" in col2:
+                        continue
+
+                    # 跳过 padding 数据
+                    if "* padding" in col2:
                         continue
 
                     filtered_data.append((col1, col2))

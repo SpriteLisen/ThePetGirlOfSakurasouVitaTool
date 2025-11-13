@@ -182,11 +182,12 @@ class SSBFileRebuilder:
                         else:
                             pointer_offset = int(pointer_offset_str)
 
-                        # 恢复换行符（从 _r 恢复为 \n）
-                        original_text = row[1].replace('_r', '\n')
+                        original_text = row[1]
 
                         # 获取翻译后的文本（传入指针偏移用于匹配）
                         translated_text = self._get_translated_text_by_pointer(pointer_offset_str, original_text)
+                        # 恢复换行符（从 _r 恢复为 \n）
+                        translated_text = translated_text.replace('_r', '\n')
 
                         csv_data.append((pointer_offset, translated_text))
 

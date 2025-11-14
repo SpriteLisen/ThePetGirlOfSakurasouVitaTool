@@ -24,7 +24,7 @@ def interleave_csv_files(file1, file2, output_file):
             rows2 = list(csv_reader2)
 
             log_info(f"file1 liens: {len(rows1)}")
-            print(f"file2 lines: {len(rows2)}")
+            log_info(f"file2 lines: {len(rows2)}")
 
             with open(output_file, 'w', newline='', encoding='utf-8') as out_file:
                 csv_writer = csv.writer(out_file)

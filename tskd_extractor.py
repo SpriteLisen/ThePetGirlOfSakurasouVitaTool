@@ -40,7 +40,7 @@ def process_tskd_file(input_file, output_csv):
                     break
                 task_title = decode_string(task_title_data)
 
-                # parse content
+                # parse desc
                 desc_data = f.read(64)
                 if len(desc_data) < 64:
                     break

@@ -58,8 +58,10 @@ def convert_png_to_tga(png_file):
 
     try:
         # 执行 ImageMagick 转换命令
-        subprocess.run(
-            [r".\tools\ImageMagick\magick.exe", png_file, f"{tga_dir}/{png_file.stem}{prefix_tga}"],
+        subprocess.run([
+            r".\tools\ImageMagick\magick.exe", png_file,
+            f"{tga_dir}/{png_file.stem}{prefix_tga}"
+        ],
             check=True,
             capture_output=True,
             text=True
@@ -72,7 +74,7 @@ def convert_png_to_tga(png_file):
 
 def convert_tga_to_gxt(tga_file, is_loc = False):
     try:
-        # 执行 ImageMagick 转换命令
+        # 执行 psp2gxt 转换命令
         subprocess.run(
             [r".\tools\psp2gxt\psp2gxt.exe", "-i", tga_file, "-o", f"{product_dir}/{tga_file.stem}{prefix_loc if is_loc else prefix_gxt}"],
             check=True,

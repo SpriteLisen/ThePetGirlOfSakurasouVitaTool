@@ -1,6 +1,26 @@
+import re
 import csv
 
 line_char_limit_len = 28
+
+
+def clean_placeholder_text(text):
+    """
+    清理文本：移除 †数字‡ 模式和单独的 ‡ 符号
+    """
+    # 匹配 †数字‡ 模式，数字长度不固定
+    pattern1 = r'†\d+‡'
+
+    # 匹配单独的 ‡ 符号
+    pattern2 = r'‡'
+
+    # 先替换 †数字‡ 模式
+    cleaned = re.sub(pattern1, '', text)
+
+    # 再替换单独的 ‡ 符号
+    cleaned = re.sub(pattern2, '', cleaned)
+
+    return cleaned.strip().replace("▼", '')
 
 def check_csv_third_column(csv_file_path):
     """
@@ -15,7 +35,7 @@ def check_csv_third_column(csv_file_path):
                 if len(row) < 3:
                     continue
 
-                third_column = row[2].strip().replace("▼", '')  # 第三列（索引为2）
+                third_column = clean_placeholder_text(row[2])  # 第三列（索引为2）
 
                 # 按 '_r' 拆分字符串
                 parts = third_column.split('_r')

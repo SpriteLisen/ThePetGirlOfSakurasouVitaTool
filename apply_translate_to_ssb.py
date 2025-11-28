@@ -426,7 +426,8 @@ base_rebuild_dir = "scripts/ssb/rebuild"
 
 configs = [
     {
-        "origin_dir": f"{base_origin_dir}/psv_ja",
+        # "origin_dir": f"{base_origin_dir}/psv_ja",
+        "origin_dir": f"{base_origin_dir}/psp_ch",
         "csv_dir": f"{base_csv_dir}/psv_ja",
         "output_dir": f"{base_rebuild_dir}/psv_ch",
     }

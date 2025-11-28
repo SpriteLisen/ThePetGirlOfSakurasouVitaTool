@@ -39,6 +39,9 @@ def check_csv_third_column(csv_file_path):
 
                 third_column = clean_placeholder_text(row[2])  # 第三列（索引为2）
 
+                if not row[2]:
+                    print(row[1])
+
                 # if "_r" in third_column and len(third_column.replace("_r", "")) <= line_char_limit_len:
                 #     print(third_column)
 

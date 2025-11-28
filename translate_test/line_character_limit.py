@@ -22,6 +22,7 @@ def clean_placeholder_text(text):
 
     return cleaned.strip().replace("▼", '')
 
+
 def check_csv_third_column(csv_file_path):
     """
     读取CSV文件的第三列，按'_r'拆分，检查是否有超过28个字符的情况
@@ -42,15 +43,16 @@ def check_csv_third_column(csv_file_path):
                 #     print(third_column)
 
                 # 新的条件：检查 _r 前面是否是，或者。符号
-                if "_r" in third_column:
-                    # 检查 _r 前面是否是，或者。
-                    if not re.search(r'[，。！…？、」　～]_r', third_column):
-                        print(third_column)
-                        count += 1
+                # if "_r" in third_column:
+                #     # 检查 _r 前面是否是，或者。
+                #     if not re.search(r'[，。！…？、」　～]_r', third_column):
+                #         print(third_column)
+                #         count += 1
 
                 # 原文有快捷引用, 但译文没有的情况
-                # if "†" in row[1] and "†" not in row[2]:
-                #     print(row[2])
+                if "†" in row[1] and "†" not in row[2]:
+                    print(row[2])
+                    count += 1
 
                 # 按 '_r' 拆分字符串
                 parts = third_column.split('_r')
@@ -61,7 +63,8 @@ def check_csv_third_column(csv_file_path):
                         print(f"行 {row_num}: '{third_column}'")
                         break  # 只打印一次该行
 
-            print(f"总计 {count} 行")
+            if count > 1:
+                print(f"总计 {count} 行")
 
     except FileNotFoundError:
         print(f"错误: 找不到文件 '{csv_file_path}'")

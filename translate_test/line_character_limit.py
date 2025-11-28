@@ -30,6 +30,7 @@ def check_csv_third_column(csv_file_path):
         with open(csv_file_path, 'r', encoding='utf-8') as file:
             csv_reader = csv.reader(file)
 
+            count = 1
             for row_num, row in enumerate(csv_reader, 1):
                 # 检查行是否有至少3列
                 if len(row) < 3:
@@ -40,6 +41,17 @@ def check_csv_third_column(csv_file_path):
                 # if "_r" in third_column and len(third_column.replace("_r", "")) <= line_char_limit_len:
                 #     print(third_column)
 
+                # 新的条件：检查 _r 前面是否是，或者。符号
+                if "_r" in third_column:
+                    # 检查 _r 前面是否是，或者。
+                    if not re.search(r'[，。！…？、」　～]_r', third_column):
+                        print(third_column)
+                        count += 1
+
+                # 原文有快捷引用, 但译文没有的情况
+                # if "†" in row[1] and "†" not in row[2]:
+                #     print(row[2])
+
                 # 按 '_r' 拆分字符串
                 parts = third_column.split('_r')
 
@@ -48,6 +60,8 @@ def check_csv_third_column(csv_file_path):
                     if len(part) > line_char_limit_len:
                         print(f"行 {row_num}: '{third_column}'")
                         break  # 只打印一次该行
+
+            print(f"总计 {count} 行")
 
     except FileNotFoundError:
         print(f"错误: 找不到文件 '{csv_file_path}'")

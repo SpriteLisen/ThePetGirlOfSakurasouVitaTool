@@ -23,6 +23,37 @@ def clean_placeholder_text(text):
     return cleaned.strip().replace("▼", '')
 
 
+def check_all_r_positions(text):
+    """
+    检查字符串中每个 _r 前面是否都是指定的标点符号
+    返回：是否所有 _r 前面都是标点符号
+    """
+    if "_r" not in text:
+        return True
+
+    # 找到所有 _r 的位置
+    positions = []
+    start = 0
+    while True:
+        pos = text.find('_r', start)
+        if pos == -1:
+            break
+        positions.append(pos)
+        start = pos + 2
+
+    # 检查每个 _r 前面的字符
+    for pos in positions:
+        if pos == 0:  # _r 在开头，前面没有字符
+            return False
+
+        prev_char = text[pos - 1]
+        # 检查前面字符是否是指定的标点符号
+        if prev_char not in '，。！…？、」　～':
+            return False
+
+    return True
+
+
 def check_csv_third_column(csv_file_path):
     """
     读取CSV文件的第三列，按'_r'拆分，检查是否有超过28个字符的情况
@@ -46,11 +77,9 @@ def check_csv_third_column(csv_file_path):
                 #     print(third_column)
 
                 # 新的条件：检查 _r 前面是否是，或者。符号
-                # if "_r" in third_column:
-                #     # 检查 _r 前面是否是，或者。
-                #     if not re.search(r'[，。！…？、」　～]_r', third_column):
-                #         print(third_column)
-                #         count += 1
+                if "_r" in third_column:
+                    if not check_all_r_positions(third_column):
+                        print(f"行 {row_num}: {third_column}")
 
                 # 原文有快捷引用, 但译文没有的情况
                 if "†" in row[1] and "†" not in row[2]:

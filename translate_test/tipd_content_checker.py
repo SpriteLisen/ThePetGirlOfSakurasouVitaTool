@@ -71,6 +71,10 @@ def check_psv_third_column(psv_file_path):
                     if not check_all_r_positions(third_column):
                         print(f"行 {row_num}: {third_column}")
 
+                # 含字母的情况
+                if "_r" not in third_column and re.search(r'[a-zA-Z]', third_column):
+                    print(third_column)
+
                 if len(row[0]) > title_len_limit:
                     print(f'col1: {row[0]}')
                 if len(row[1]) > title_len_limit:

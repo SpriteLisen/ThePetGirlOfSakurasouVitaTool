@@ -4,6 +4,37 @@ import csv
 part_char_len_limit = 25
 
 
+def check_all_r_positions(text):
+    """
+    检查字符串中每个 _r 前面是否都是指定的标点符号
+    返回：是否所有 _r 前面都是标点符号
+    """
+    if "_r" not in text:
+        return True
+
+    # 找到所有 _r 的位置
+    positions = []
+    start = 0
+    while True:
+        pos = text.find('_r', start)
+        if pos == -1:
+            break
+        positions.append(pos)
+        start = pos + 2
+
+    # 检查每个 _r 前面的字符
+    for pos in positions:
+        if pos == 0:  # _r 在开头，前面没有字符
+            return False
+
+        prev_char = text[pos - 1]
+        # 检查前面字符是否是指定的标点符号
+        if prev_char not in '，。！…？、」　～':
+            return False
+
+    return True
+
+
 def check_psv_third_column(psv_file_path):
     try:
         with open(psv_file_path, 'r', encoding='utf-8') as file:
@@ -36,9 +67,8 @@ def check_psv_third_column(psv_file_path):
 
                 # 新的条件：检查 _r 前面是否是，或者。符号
                 if "_r" in third_column:
-                    # 检查 _r 前面是否是，或者。
-                    if not re.search(r'[，。！…？、」　～]_r', third_column):
-                        print(third_column)
+                    if not check_all_r_positions(third_column):
+                        print(f"行 {row_num}: {third_column}")
 
     except FileNotFoundError:
         print(f"错误: 找不到文件 '{psv_file_path}'")

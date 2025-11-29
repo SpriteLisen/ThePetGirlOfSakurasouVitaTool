@@ -90,6 +90,10 @@ def check_csv_third_column(csv_file_path):
                 if "‡" in row[2] and row[2].count('‡') <= 1:
                     print(row[2])
 
+                # 含字母的情况
+                if "_r" not in row[2] and re.search(r'[a-zA-Z]', row[2]):
+                    print(row[2])
+
                 # 按 '_r' 拆分字符串
                 parts = third_column.split('_r')
 

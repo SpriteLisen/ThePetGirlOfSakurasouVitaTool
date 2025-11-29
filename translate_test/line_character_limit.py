@@ -57,6 +57,10 @@ def check_csv_third_column(csv_file_path):
                     print(row[2])
                     count += 1
 
+                # 引用格式错误的情况
+                if "‡" in row[2] and row[2].count('‡') <= 1:
+                    print(row[2])
+
                 # 按 '_r' 拆分字符串
                 parts = third_column.split('_r')
 

@@ -2,6 +2,7 @@ import re
 import csv
 
 part_char_len_limit = 25
+title_len_limit = 8
 
 
 def check_all_r_positions(text):
@@ -69,6 +70,11 @@ def check_psv_third_column(psv_file_path):
                 if "_r" in third_column:
                     if not check_all_r_positions(third_column):
                         print(f"行 {row_num}: {third_column}")
+
+                if len(row[0]) > title_len_limit:
+                    print(f'col1: {row[0]}')
+                if len(row[1]) > title_len_limit:
+                    print(f'col2: {row[1]}')
 
     except FileNotFoundError:
         print(f"错误: 找不到文件 '{psv_file_path}'")

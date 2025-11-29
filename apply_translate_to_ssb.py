@@ -6,7 +6,6 @@ import re
 from typing import List, Tuple
 from m_logger import *
 
-
 # 配置是否使用翻译内容应用到 ssb 中
 use_translate_to_ssb = True
 
@@ -19,6 +18,19 @@ class SSBFileRebuilder:
         self.constant_table = {}
         self.translate_table_reader = None
         self.current_translate_row = None
+
+        # 立绘引用相关的模式
+        self.portrait_pattern1 = bytes([
+            0xE2, 0x98, 0x85, 0xE2, 0x98, 0x85, 0xE2, 0x98, 0x85, 0x20, 0x20, 0xEF, 0xBC, 0xBB, 0x20, 0xE6,
+            0x8C, 0x87, 0xE5, 0xAE, 0x9A, 0x20, 0xEF, 0xBC, 0xBD, 0xE7, 0xAB, 0x8B, 0xE3, 0x81, 0xA1, 0xE7,
+            0xB5, 0xB5, 0x20, 0x3D, 0x20, 0x00, 0x00, 0x00, 0x0A, 0x0A, 0x00, 0x00
+        ])
+        self.portrait_pattern2 = bytes([
+            0xE2, 0x98, 0x85, 0xE6, 0x9C, 0xAA, 0xE5, 0xAE, 0x9A, 0xE7, 0xBE, 0xA9, 0xE2, 0x98, 0x85, 0x00,
+            0x0A, 0xE2, 0x98, 0x85, 0xE2, 0x98, 0x85, 0xE2, 0x98, 0x85, 0x0A, 0xE2, 0x98, 0x85, 0xE2, 0x98,
+            0x85, 0xE2, 0x98, 0x85, 0x0A
+        ])
+
         self._load_translation_tables()
 
     def _load_translation_tables(self):
@@ -145,6 +157,143 @@ class SSBFileRebuilder:
             self.translate_table_reader.close()
             self.translate_table_reader = None
 
+    def find_pattern_position(self, data: bytes, pattern: bytes) -> int:
+        """找到特定字节序列的位置"""
+        pattern_length = len(pattern)
+
+        for i in range(len(data) - pattern_length + 1):
+            if data[i:i + pattern_length] == pattern:
+                return i
+        return -1
+
+    def extract_portrait_references(self, data: bytes) -> List[Tuple[int, str, int]]:
+        """
+        提取立绘引用区域的数据
+        返回: [(offset, string, original_length), ...]
+        """
+        # 查找两个模式的位置
+        pos1 = self.find_pattern_position(data, self.portrait_pattern1)
+        pos2 = self.find_pattern_position(data, self.portrait_pattern2)
+
+        if pos1 == -1 or pos2 == -1:
+            log_warn("未找到立绘引用模式，跳过处理")
+            return []
+
+        # 确保pos1在pos2之前
+        if pos1 > pos2:
+            pos1, pos2 = pos2, pos1
+
+        # 计算模式1结束位置和模式2开始位置
+        pattern1_end = pos1 + len(self.portrait_pattern1)
+        pattern2_start = pos2
+
+        # 提取两个模式之间的数据
+        extracted_data = data[pattern1_end:pattern2_start]
+        log_info(f"找到立绘引用区域: 0x{pattern1_end:08X} - 0x{pattern2_start:08X}, 大小: {len(extracted_data)} 字节")
+
+        # 提取字符串和相关信息
+        strings_info = []
+        current_string = []
+        current_offset = pattern1_end
+        string_start_offset = pattern1_end
+
+        for i, byte_val in enumerate(extracted_data):
+            if byte_val == 0x00:
+                # 遇到00字节，结束当前字符串
+                if current_string:
+                    try:
+                        string_text = bytes(current_string).decode('utf-8')
+                        # 计算这个字符串的总长度（包括后面的00补位）
+                        string_length = len(current_string) + 1  # +1 是因为当前的00字节
+
+                        strings_info.append((string_start_offset, string_text, string_length))
+                        # log_info(
+                        #     f"  找到立绘引用: offset=0x{string_start_offset:08X}, 长度={string_length}, 内容='{string_text}'")
+
+                    except UnicodeDecodeError:
+                        # 如果解码失败，跳过这个字符串
+                        pass
+
+                    # 重置状态
+                    current_string = []
+                    string_start_offset = current_offset + i + 1  # 下一个字符串的开始位置
+                else:
+                    # 连续的00字节，继续移动起始位置
+                    string_start_offset += 1
+            else:
+                # 非00字节，添加到当前字符串
+                current_string.append(byte_val)
+
+        # 处理最后一个字符串（如果没有以00结尾）
+        if current_string:
+            try:
+                string_text = bytes(current_string).decode('utf-8')
+                string_length = len(current_string)
+                strings_info.append((string_start_offset, string_text, string_length))
+                # log_info(f"  找到立绘引用: offset=0x{string_start_offset:08X}, 长度={string_length}, 内容='{string_text}'")
+            except UnicodeDecodeError:
+                pass
+
+        log_succeed(f"共找到 {len(strings_info)} 个立绘引用")
+        return strings_info
+
+    def modify_portrait_references(self, data: bytearray) -> bool:
+        """
+        修改立绘引用
+        在内存中直接修改数据
+        """
+        try:
+            log_info("开始处理立绘引用...")
+
+            # 提取立绘引用信息
+            portrait_refs = self.extract_portrait_references(data)
+            if not portrait_refs:
+                return True
+
+            modified_count = 0
+            error_count = 0
+
+            for offset, original_string, original_length in portrait_refs:
+                # 从常量表中查找对应的值
+                if original_string in self.constant_table:
+                    new_string = self.constant_table[original_string]
+
+                    # 编码新字符串
+                    new_bytes = new_string.encode('utf-8')
+                    new_byte_length = len(new_bytes)
+
+                    # 检查长度是否超出
+                    if new_byte_length > original_length - 1:
+                        log_error(f"立绘引用替换失败: 新字符串过长")
+                        log_error(f"  位置: 0x{offset:08X}")
+                        log_error(f"  原字符串: '{original_string}' (长度: {original_length})")
+                        log_error(f"  新字符串: '{new_string}' (编码后长度: {new_byte_length})")
+                        log_error(f"  最大允许长度: {original_length - 1}")
+                        error_count += 1
+                        continue
+
+                    # 替换数据
+                    for i in range(original_length):
+                        if i < new_byte_length:
+                            data[offset + i] = new_bytes[i]
+                        else:
+                            # 用00填充剩余空间
+                            data[offset + i] = 0x00
+
+                    # log_succeed(f"立绘引用替换成功: 0x{offset:08X}")
+                    # log_info(f"  原内容: '{original_string}'")
+                    # log_info(f"  新内容: '{new_string}'")
+                    modified_count += 1
+                else:
+                    log_info(f"未找到常量表映射: '{original_string}'")
+
+            log_succeed(f"立绘引用处理完成: 成功 {modified_count} 个, 失败 {error_count} 个")
+            return error_count == 0
+
+        except Exception as e:
+            log_error(f"处理立绘引用时出错: {e}")
+            return False
+
     def find_last_separator_position(self, data: bytes) -> int:
         """找到最后一个分隔符的位置"""
         pattern = self.separator_pattern
@@ -223,11 +372,8 @@ class SSBFileRebuilder:
                 log_error("错误: 未找到分隔符模式")
                 return False
 
-            # log_info(f"找到分隔符位置: 0x{separator_pos:08X}")
-
             # 保留原始文件的前半部分（包括分隔符）
             preserved_data = original_data[:separator_pos]
-            # log_info(f"保留数据大小: {len(preserved_data)} 字节")
 
             # 读取CSV数据
             csv_data = self.read_csv_data(csv_file)
@@ -251,7 +397,6 @@ class SSBFileRebuilder:
 
                 # 检查指针偏移是否在保留数据范围内
                 if pointer_offset >= len(preserved_data):
-                    # log_warn(f"指针偏移 0x{pointer_offset:08X} 超出保留数据范围，跳过")
                     continue
 
                 # 检查是否是 padding 格式
@@ -261,7 +406,6 @@ class SSBFileRebuilder:
                     text_length = 0  # 没有实际字符串内容
                     padding_needed = padding_bytes
                     padding_count += 1
-                    # log_info(f"发现padding数据: 第{line_number}行, 需要写入 {padding_bytes} 字节")
                 else:
                     # 正常字符串数据
                     text_bytes = text_content.encode('utf-8')
@@ -277,63 +421,68 @@ class SSBFileRebuilder:
                 # 更新当前位置
                 current_position += text_length + padding_needed
 
-            # log_info(f"统计: 共发现 {padding_count} 个padding数据")
-
             # 2. 应用所有指针更新到保留数据
             for pointer_offset, new_pointer_value in pointer_updates:
                 preserved_data = self.update_pointer_in_data(preserved_data, pointer_offset, new_pointer_value)
 
-            # 3. 写入文件：先写保留数据（包含更新后的指针表），再写字符串数据
+            # 3. 构建完整文件数据到内存中
+            rebuilt_data = bytearray()
+            rebuilt_data.extend(preserved_data)
+
+            # 写入字符串数据到内存
+            current_position = len(preserved_data)
+            line_number = 0
+            start_append_padding_mode = False
+
+            for pointer_offset, text_content in csv_data:
+                line_number += 1
+
+                # 检查指针偏移是否在保留数据范围内（再次检查）
+                if pointer_offset >= len(preserved_data):
+                    continue
+
+                # 到脚本结尾就关闭补齐模式
+                if start_append_padding_mode and text_content.startswith(" END   : "):
+                    start_append_padding_mode = False
+
+                # 检查是否是 padding 格式
+                padding_bytes = self._parse_padding_format(text_content)
+                if padding_bytes > 0:
+                    # 写入 padding 字节
+                    padding_data = b'\x00' * padding_bytes
+                    rebuilt_data.extend(padding_data)
+                    current_position += padding_bytes
+                else:
+                    # 正常字符串数据
+                    text_bytes = text_content.encode('utf-8')
+                    text_length = len(text_bytes)
+                    padding_needed = self.calculate_dynamic_padding(text_length, line_number)
+
+                    # 写入字符串数据
+                    rebuilt_data.extend(text_bytes)
+                    current_position += text_length
+
+                    # 写入填充字节（全是0x00）
+                    if padding_needed > 0:
+                        padding_data = b'\x00' * padding_needed
+                        rebuilt_data.extend(padding_data)
+                        current_position += padding_needed
+
+                # 忽略前置数据, 前置数据不开启补齐模式, 只有内容数据才进行补齐
+                if not start_append_padding_mode and text_content.endswith(".hca"):
+                    start_append_padding_mode = True
+
+            # 4. 在写入文件之前处理立绘引用
+            log_info("开始处理立绘引用替换...")
+            portrait_success = self.modify_portrait_references(rebuilt_data)
+            if not portrait_success:
+                log_warn("立绘引用处理存在错误，但继续写入文件")
+
+            # 5. 将最终数据写入文件
             with open(output_ssb, 'wb') as f:
-                # 写入更新后的保留数据
-                f.write(preserved_data)
+                f.write(rebuilt_data)
 
-                # 重置位置，重新写入字符串数据
-                current_position = len(preserved_data)
-                line_number = 0
-                start_append_padding_mode = False
-
-                for pointer_offset, text_content in csv_data:
-                    line_number += 1
-
-                    # 检查指针偏移是否在保留数据范围内（再次检查）
-                    if pointer_offset >= len(preserved_data):
-                        continue
-
-                    # 到脚本结尾就关闭补齐模式
-                    if start_append_padding_mode and text_content.startswith(" END   : "):
-                        start_append_padding_mode = False
-
-                    # 检查是否是 padding 格式
-                    padding_bytes = self._parse_padding_format(text_content)
-                    if padding_bytes > 0:
-                        # 写入 padding 字节
-                        padding_data = b'\x00' * padding_bytes
-                        f.write(padding_data)
-                        current_position += padding_bytes
-                        # log_info(f"写入padding数据: 第{line_number}行, 写入 {padding_bytes} 字节")
-                    else:
-                        # 正常字符串数据
-                        text_bytes = text_content.encode('utf-8')
-                        text_length = len(text_bytes)
-                        padding_needed = self.calculate_dynamic_padding(text_length, line_number)
-
-                        # 写入字符串数据
-                        f.write(text_bytes)
-                        current_position += text_length
-
-                        # 写入填充字节（全是0x00）
-                        if padding_needed > 0:
-                            padding_data = b'\x00' * padding_needed
-                            f.write(padding_data)
-                            current_position += padding_needed
-
-                    # 忽略前置数据, 前置数据不开启补齐模式, 只有内容数据才进行补齐
-                    if not start_append_padding_mode and text_content.endswith(".hca"):
-                        start_append_padding_mode = True
-
-                log_succeed(f"所有数据写入完成，最终文件大小: {current_position} 字节")
-
+            log_succeed(f"所有数据写入完成，最终文件大小: {len(rebuilt_data)} 字节")
             log_succeed(f"SSB文件重建完成: {output_ssb}")
             return True
 
@@ -426,8 +575,8 @@ base_rebuild_dir = "scripts/ssb/rebuild"
 
 configs = [
     {
-        # "origin_dir": f"{base_origin_dir}/psv_ja",
-        "origin_dir": f"{base_origin_dir}/psp_ch",
+        "origin_dir": f"{base_origin_dir}/psv_ja",
+        # "origin_dir": f"{base_origin_dir}/psp_ch",
         "csv_dir": f"{base_csv_dir}/psv_ja",
         "output_dir": f"{base_rebuild_dir}/psv_ch",
     }

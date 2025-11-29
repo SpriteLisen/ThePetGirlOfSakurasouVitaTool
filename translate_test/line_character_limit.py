@@ -54,6 +54,49 @@ def check_all_r_positions(text):
     return True
 
 
+def check_name(line, row1, row2):
+    is_error = False
+    if row1 == '椎名ましろ' and not row2 == '椎名真白':
+        is_error = True
+    elif row1 == '青山七海' and not row2 == '青山七海':
+        is_error = True
+    elif row1 == '上井草美咲' and not row2 == '上井草美咲':
+        is_error = True
+    elif row1 == '三鷹仁' and not row2 == '三鹰仁':
+        is_error = True
+    elif row1 == '赤坂龍之介' and not row2 == '赤坂龙之介':
+        is_error = True
+    elif row1 == '中野乙羽' and not row2 == '中野乙羽':
+        is_error = True
+    elif row1 == '神田空太' and not row2 == '神田空太':
+        is_error = True
+    elif row1 == '千石千尋' and not row2 == '千石千寻':
+        is_error = True
+    elif row1 == '品川孝一' and not row2 == '品川孝一':
+        is_error = True
+    elif row1 == 'リタ・エインズワース' and not row2 == '丽塔·爱因兹渥司':
+        is_error = True
+    elif row1 == '館林総一郎' and not row2 == '馆林总一郎':
+        is_error = True
+    elif row1 == '姫宮沙織' and not row2 == '姬宫沙织':
+        is_error = True
+    elif row1 == '神田優子' and not row2 == '神田优子':
+        is_error = True
+    elif row1 == '白山小春' and not row2 == '白山小春':
+        is_error = True
+    elif row1 == '宮原大地' and not row2 == '宫原大地':
+        is_error = True
+    elif row1 == '藤沢和希' and not row2 == '藤泽和希':
+        is_error = True
+    elif row1 == 'メイドちゃん' and not row2 == '妹抖酱':
+        is_error = True
+    elif row1 == '虎次郎' and not row2 == '虎次郎':
+        is_error = True
+
+    if is_error:
+        print(f"行 {line} 人名错误 => {row2}, 原始 => {row1}")
+
+
 def check_csv_third_column(csv_file_path):
     """
     读取CSV文件的第三列，按'_r'拆分，检查是否有超过28个字符的情况
@@ -102,6 +145,9 @@ def check_csv_third_column(csv_file_path):
                     if len(part) > line_char_limit_len:
                         print(f"行 {row_num}: '{third_column}'")
                         break  # 只打印一次该行
+
+                # 校验名称翻译是否正确
+                check_name(row_num, row[1], row[2])
 
             if count > 1:
                 print(f"总计 {count} 行")

@@ -154,6 +154,10 @@ def check_csv_third_column(csv_file_path):
                 if last_row == "神田空太" and "中野" in row[2] and "同学" not in row[2] and "同～学" not in row[2] and "中野乙羽" not in row[2]:
                     print(row[2])
 
+                # 校验空太是否叫仁学长
+                # if last_row == "神田空太" and "仁" in row[2] and "学长" not in row[2] and "学～长" not in row[2]:
+                #     print(row[2])
+
                 last_row = row[2]
 
             if count > 1:

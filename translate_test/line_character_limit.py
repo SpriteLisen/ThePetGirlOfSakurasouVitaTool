@@ -106,6 +106,7 @@ def check_csv_third_column(csv_file_path):
             csv_reader = csv.reader(file)
 
             count = 1
+            last_row = ''
             for row_num, row in enumerate(csv_reader, 1):
                 # 检查行是否有至少3列
                 if len(row) < 3:
@@ -148,6 +149,12 @@ def check_csv_third_column(csv_file_path):
 
                 # 校验名称翻译是否正确
                 check_name(row_num, row[1], row[2])
+
+                # 校验空太是否叫中野同学
+                if last_row == "神田空太" and "中野" in row[2] and "同学" not in row[2] and "同～学" not in row[2] and "中野乙羽" not in row[2]:
+                    print(row[2])
+
+                last_row = row[2]
 
             if count > 1:
                 print(f"总计 {count} 行")

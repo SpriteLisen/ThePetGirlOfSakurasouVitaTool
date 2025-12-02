@@ -3,6 +3,14 @@ import csv
 
 line_char_limit_len = 28
 
+ignore_lines = [
+    # 云选项文案超长. 云选项必然需要进行换行, 所以进行忽略
+    36285, 36287, 39208, 39210, 39213, 39508, 39509, 39510,
+
+    # 人名不匹配, 这是游戏原始的 Bug, 原游戏人名错误了进行修正
+    43670
+]
+
 
 def clean_placeholder_text(text):
     """
@@ -95,7 +103,7 @@ def check_name(line, row1, row2):
     elif row1 == '鳥沢留美' and not row2 == '鸟泽留美':
         is_error = True
 
-    if is_error:
+    if is_error and line not in ignore_lines:
         print(f"行 {line} 人名错误 => {row2}, 原始 => {row1}")
 
 
@@ -124,7 +132,7 @@ def check_csv_third_column(csv_file_path):
 
                 # 新的条件：检查 _r 前面是否是，或者。符号
                 if "_r" in third_column:
-                    if not check_all_r_positions(third_column):
+                    if not check_all_r_positions(third_column) and row_num not in ignore_lines:
                         print(f"行 {row_num}: {third_column}")
 
                 # 原文有快捷引用, 但译文没有的情况
@@ -153,7 +161,8 @@ def check_csv_third_column(csv_file_path):
                 check_name(row_num, row[1], row[2])
 
                 # 校验空太是否叫中野同学
-                if last_row == "神田空太" and "中野" in row[2] and "同学" not in row[2] and "同～学" not in row[2] and "中野乙羽" not in row[2]:
+                if last_row == "神田空太" and "中野" in row[2] and "同学" not in row[2] and "同～学" not in row[
+                    2] and "中野乙羽" not in row[2]:
                     print(row[2])
 
                 # 校验空太是否叫仁学长
@@ -162,6 +171,14 @@ def check_csv_third_column(csv_file_path):
 
                 # 校验美咲是否叫乙喵
                 if last_row == "上井草美咲" and "乙羽" in row[2] and "乙羽笔记" not in row[2] and "乙喵" not in row[2]:
+                    print(row[2])
+
+                # 拆分两句展示的情况
+                if row[2].endswith("，▼"):
+                    print(row[2])
+
+                # 意外丢失暂停符的情况
+                if row[1].endswith("▼") and not row[2].endswith("▼"):
                     print(row[2])
 
                 last_row = row[2]

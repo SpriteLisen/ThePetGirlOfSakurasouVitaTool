@@ -102,6 +102,10 @@ def check_name(line, row1, row2):
         is_error = True
     elif row1 == '鳥沢留美' and not row2 == '鸟泽留美':
         is_error = True
+    elif row1 == 'おじさん' and not row2 == '大叔':
+        is_error = True
+    elif row1 == 'おばさん' and not row2 == '大婶':
+        is_error = True
 
     if is_error and line not in ignore_lines:
         print(f"行 {line} 人名错误 => {row2}, 原始 => {row1}")

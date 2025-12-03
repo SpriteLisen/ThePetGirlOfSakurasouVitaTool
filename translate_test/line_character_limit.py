@@ -177,6 +177,10 @@ def check_csv_third_column(csv_file_path):
                 if last_row == "上井草美咲" and "乙羽" in row[2] and "乙羽笔记" not in row[2] and "乙喵" not in row[2]:
                     print(row[2])
 
+                # 校验七海是否叫小优子
+                if last_row == "青山七海" and "优子" in row[2] and "小" not in row[2]:
+                    print(row[2])
+
                 # 拆分两句展示的情况
                 if row[2].endswith("，▼"):
                     print(row[2])

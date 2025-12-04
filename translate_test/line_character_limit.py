@@ -8,7 +8,10 @@ ignore_lines = [
     36285, 36287, 39208, 39210, 39213, 39508, 39509, 39510,
 
     # 人名不匹配, 这是游戏原始的 Bug, 原游戏人名错误了进行修正
-    43670
+    43670,
+
+    # 七海回答问题时叫的空太全名
+    22667,
 ]
 
 
@@ -111,6 +114,28 @@ def check_name(line, row1, row2):
         print(f"行 {line} 人名错误 => {row2}, 原始 => {row1}")
 
 
+def check_call(last_content, now_content):
+    # 校验空太是否叫中野同学
+    if last_content == "神田空太" and "中野" in now_content and "同学" not in now_content and "同～学" not in now_content and "中野乙羽" not in now_content:
+        print(now_content)
+
+    # 校验空太是否叫仁学长
+    # if last_content == "神田空太" and "仁" in now_content and "学长" not in now_content and "学～长" not in now_content:
+    #     print(row[2])
+
+    # 校验美咲是否叫乙喵
+    if last_content == "上井草美咲" and "乙羽" in now_content and "乙羽笔记" not in now_content and "乙喵" not in now_content:
+        print(now_content)
+
+    # 校验七海是否叫小优子
+    if last_content == "青山七海" and "优子" in now_content and "小" not in now_content:
+        print(now_content)
+
+    # 校验七海是否叫神田君
+    if last_content == "青山七海" and "神田" in now_content and "君" not in now_content:
+        print(now_content)
+
+
 def check_csv_third_column(csv_file_path):
     """
     读取CSV文件的第三列，按'_r'拆分，检查是否有超过28个字符的情况
@@ -119,9 +144,12 @@ def check_csv_third_column(csv_file_path):
         with open(csv_file_path, 'r', encoding='utf-8') as file:
             csv_reader = csv.reader(file)
 
+            line_count = 0
             count = 1
             last_row = ''
             for row_num, row in enumerate(csv_reader, 1):
+                line_count += 1
+
                 # 检查行是否有至少3列
                 if len(row) < 3:
                     continue
@@ -164,22 +192,9 @@ def check_csv_third_column(csv_file_path):
                 # 校验名称翻译是否正确
                 check_name(row_num, row[1], row[2])
 
-                # 校验空太是否叫中野同学
-                if last_row == "神田空太" and "中野" in row[2] and "同学" not in row[2] and "同～学" not in row[
-                    2] and "中野乙羽" not in row[2]:
-                    print(row[2])
-
-                # 校验空太是否叫仁学长
-                # if last_row == "神田空太" and "仁" in row[2] and "学长" not in row[2] and "学～长" not in row[2]:
-                #     print(row[2])
-
-                # 校验美咲是否叫乙喵
-                if last_row == "上井草美咲" and "乙羽" in row[2] and "乙羽笔记" not in row[2] and "乙喵" not in row[2]:
-                    print(row[2])
-
-                # 校验七海是否叫小优子
-                if last_row == "青山七海" and "优子" in row[2] and "小" not in row[2]:
-                    print(row[2])
+                # 校验叫法
+                if row_num not in ignore_lines:
+                    check_call(last_row, row[2])
 
                 # 拆分两句展示的情况
                 if row[2].endswith("，▼"):
@@ -193,6 +208,9 @@ def check_csv_third_column(csv_file_path):
 
             if count > 1:
                 print(f"总计 {count} 行")
+
+            if line_count != 44821:
+                print("翻译文件丢失数据, 请检查是否删除了行")
 
     except FileNotFoundError:
         print(f"错误: 找不到文件 '{csv_file_path}'")

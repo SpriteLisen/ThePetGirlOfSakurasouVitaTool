@@ -2,6 +2,8 @@ import os
 import platform
 import subprocess
 from pathlib import Path
+from struct import unpack
+from gxttl_tool import GXTTL
 
 gxt_files = [
     "action_choice_parts",
@@ -49,13 +51,19 @@ common_file_gxt = "common_page"
 # Start with
 LC_file_loc = "LC_"
 
+# Start with
+CBG_file = "BG_TUT"
+
 prefix_gxt = ".gxt"
 prefix_loc = ".loc"
 prefix_tga = ".tga"
+prefix_cbg = ".cbg"
 
 base_dir = "images/modified/png"
 tga_dir = "images/modified/tga"
+gxttl_dir = "images/modified/gxttl"
 product_dir = "images/modified/product"
+cbg_dir = "images/origin/cbg"
 
 
 def get_command_prefix() -> list:
@@ -129,6 +137,30 @@ def compile_to_product(tga_file):
         convert_tga_to_gxt(tga_file, is_loc=True)
 
 
+def convert_png_to_cbg(png_file):
+    with open(os.path.join(cbg_dir, png_file.stem + ".cbg"), "rb") as cbg_file:
+        cbg_header = cbg_file.read(0x20)
+
+        cbg_file.seek(0x38)
+        tile_x, = unpack("<I", cbg_file.read(4))
+        tile_y, = unpack("<I", cbg_file.read(4))
+
+        gxttl = GXTTL(grid_cols=tile_x, grid_rows=tile_y)
+        Path(gxttl_dir).mkdir(parents=True, exist_ok=True)
+        gxttl_file_path = os.path.join(gxttl_dir, f"{png_file.stem}.gxttl")
+        result = gxttl.process_png_to_gxttl(png_file, gxttl_file_path)
+        if result:
+            with open(gxttl_file_path, "rb") as gxttl_file:
+                gxttl_data = gxttl_file.read()
+
+                with open(os.path.join(product_dir, f"{png_file.stem}{prefix_cbg}"), "wb") as output_cbg_file:
+                    output_cbg_file.write(cbg_header)
+                    output_cbg_file.write(gxttl_data)
+                    print(f'Convert {png_file.name} to cbg succeed!')
+        else:
+            print("Convert to cbg error.")
+
+
 if __name__ == "__main__":
     files = sorted(Path(base_dir).glob("*.[Pp][Nn][Gg]"), key=lambda x: x.name.lower())
 
@@ -136,8 +168,17 @@ if __name__ == "__main__":
     for file in files:
         convert_png_to_tga(file)
 
+
     print()
     print("-" * 80 + "Start compile product" + "-" * 80)
     files = sorted(Path(tga_dir).glob("*.[Tt][Gg][Aa]"), key=lambda x: x.name.lower())
     for file in files:
         compile_to_product(file)
+
+    print()
+    print("-" * 80 + "Start compile png => cbg product" + "-" * 80)
+    files = sorted(Path(base_dir).glob("*.[Pp][Nn][Gg]"), key=lambda x: x.name.lower())
+    for file in files:
+        if file.name.startswith(CBG_file):
+            convert_png_to_cbg(file)
+

@@ -135,6 +135,10 @@ def check_call(last_content, now_content):
     if last_content == "青山七海" and "神田" in now_content and "君" not in now_content:
         print(now_content)
 
+    # 校验七海是否叫中野同学
+    if last_content == "青山七海" and "中野" in now_content and "同学" not in now_content:
+        print(now_content)
+
 
 def check_csv_third_column(csv_file_path):
     """

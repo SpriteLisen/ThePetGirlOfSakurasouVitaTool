@@ -134,6 +134,10 @@ def check_call(last_content, now_content):
     if last_content == "上井草美咲" and "真白" in now_content and "小真白" not in now_content:
         print(now_content)
 
+    # 校验美咲是否叫小七海
+    if last_content == "上井草美咲" and "七海" in now_content and "小七海" not in now_content:
+        print(now_content)
+
     # 校验七海是否叫小优子
     if last_content == "青山七海" and "优子" in now_content and "小" not in now_content:
         print(now_content)

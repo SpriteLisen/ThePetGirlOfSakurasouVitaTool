@@ -12,6 +12,9 @@ ignore_lines = [
 
     # 七海回答问题时叫的空太全名
     22667,
+
+    # 美咲重复空太对真白说的话
+    24707,
 ]
 
 
@@ -125,6 +128,10 @@ def check_call(last_content, now_content):
 
     # 校验美咲是否叫乙喵
     if last_content == "上井草美咲" and "乙羽" in now_content and "乙羽笔记" not in now_content and "乙喵" not in now_content:
+        print(now_content)
+
+    # 校验美咲是否叫小真白
+    if last_content == "上井草美咲" and "真白" in now_content and "小真白" not in now_content:
         print(now_content)
 
     # 校验七海是否叫小优子

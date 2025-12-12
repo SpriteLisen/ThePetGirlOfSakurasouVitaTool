@@ -1,9 +1,6 @@
 import re
 import csv
 
-content_char_len_limit = 25
-title_part_limit = 5
-
 
 def check_line_split(line_num, line: str):
     content = line.strip().replace("_r", "")

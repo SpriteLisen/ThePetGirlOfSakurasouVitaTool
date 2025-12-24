@@ -219,6 +219,10 @@ def check_csv_third_column(csv_file_path):
                 if row[2].endswith("，▼"):
                     print(row[2])
 
+                # 异常情况, 出现多个停顿符号
+                if row[2].count("▼") > 1:
+                    print(row[2])
+
                 # 意外丢失暂停符的情况
                 if row[1].endswith("▼") and not row[2].endswith("▼"):
                     print(row[2])

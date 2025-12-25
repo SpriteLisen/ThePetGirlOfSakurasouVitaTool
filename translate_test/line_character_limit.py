@@ -15,6 +15,9 @@ ignore_lines = [
 
     # 美咲重复空太对真白说的话
     24707,
+
+    # 分支选项
+    19688, 23640
 ]
 
 
@@ -197,6 +200,10 @@ def check_csv_third_column(csv_file_path):
 
                 # 含字母的情况
                 if "_r" not in row[2] and re.search(r'[a-zA-Z]', row[2]):
+                    print(row[2])
+
+                # 可能是选项的情况
+                if row[1].count("_r") >= 3 and row[1].count("_r") != row[2].count("_r"):
                     print(row[2])
 
                 # 按 '_r' 拆分字符串

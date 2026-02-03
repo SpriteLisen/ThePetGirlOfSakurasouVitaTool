@@ -22,7 +22,7 @@
 
 #### First-time Setup
 
-1. Place the original game DATA.cpk file into the `project_dir/CI/Original` folder before first use.
+1. Place the original game `DATA.cpk` file into the `project_dir/CI/Original` folder before first use.
 
 2. Execute the extraction command:
 

@@ -46,6 +46,8 @@ After the process completes, the rePatch patch will be placed in the `project_di
 > Note: The extract command only needs to be run once initially. For all subsequent repacking operations, you can directly use the repack command.
 
 
+---------------------
+
 ## Thanks
 
 [ImageMagick](https://github.com/ImageMagick/ImageMagick/)

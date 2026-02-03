@@ -44,3 +44,16 @@ After the process completes, the rePatch patch will be placed in the `project_di
 
 
 > Note: The extract command only needs to be run once initially. For all subsequent repacking operations, you can directly use the repack command.
+
+
+## Thanks
+
+[ImageMagick](https://github.com/ImageMagick/ImageMagick/)
+
+[Scarlet](https://github.com/xdanieldzd/Scarlet)
+
+[YACpkTool](https://github.com/Brolijah/YACpkTool)
+
+[VitaSDK](https://github.com/vitasdk/)
+
+[SakurasouTranslateTool](https://github.com/IchinichiQ/SakurasouTranslateTool)

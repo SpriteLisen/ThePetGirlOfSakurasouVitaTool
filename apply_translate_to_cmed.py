@@ -1,9 +1,11 @@
+import os
 import csv
 from m_logger import *
 from pathlib import Path
 from apply_translate_to_tipd import encode_string_to_fixed_length
 
 use_translate = True
+
 
 def update_cmed_from_csv(csv_file, cmed_input_file, cmed_output_file):
     """
@@ -95,7 +97,8 @@ def update_cmed_from_csv(csv_file, cmed_input_file, cmed_output_file):
 def main():
     translate_table_csv_file = "scripts/cmed_translate_table.csv"
     cmed_input_file = "scripts/cmed/origin/psv_ja/comment_list.cmed"
-    cmed_output_file = "scripts/cmed/rebuild/psv_ch/comment_list.cmed"
+    cmed_output_file = os.path.join(sys.argv[1], "comment_list.cmed") \
+        if sys.argv[1] else "scripts/cmed/rebuild/psv_ch/comment_list.cmed"
 
     update_cmed_from_csv(translate_table_csv_file, cmed_input_file, cmed_output_file)
 

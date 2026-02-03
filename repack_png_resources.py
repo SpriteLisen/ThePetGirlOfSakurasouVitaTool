@@ -1,4 +1,5 @@
 import os
+import sys
 import platform
 import subprocess
 from pathlib import Path
@@ -62,7 +63,7 @@ prefix_cbg = ".cbg"
 base_dir = "images/modified/png"
 tga_dir = "images/modified/tga"
 gxttl_dir = "images/modified/gxttl"
-product_dir = "images/modified/product"
+product_dir = sys.argv[1] if sys.argv[1] else "images/modified/product"
 cbg_dir = "images/origin/cbg"
 
 
@@ -135,6 +136,9 @@ def compile_to_product(tga_file):
     # To loc
     elif tga_file.stem.startswith(LC_file_loc) or tga_file.stem.startswith(LC_file_loc.lower()):
         convert_tga_to_gxt(tga_file, is_loc=True)
+    # To gxttl
+    elif tga_file.stem.startswith("logo_dontcopy"):
+        convert_png_to_gxttl(file)
 
 
 def convert_png_to_cbg(png_file):
@@ -161,13 +165,25 @@ def convert_png_to_cbg(png_file):
             print("Convert to cbg error.")
 
 
+def convert_png_to_gxttl(png_file):
+    tile_x, tile_y = 15, 9
+
+    gxttl = GXTTL(grid_cols=tile_x, grid_rows=tile_y)
+    Path(gxttl_dir).mkdir(parents=True, exist_ok=True)
+    gxttl_file_path = os.path.join(product_dir, f"{png_file.stem}.gxttl")
+    result = gxttl.process_png_to_gxttl(png_file, gxttl_file_path)
+    if result:
+        print(f'Convert {png_file.name} to gxttl succeed!')
+    else:
+        print("Convert to cbg error.")
+
+
 if __name__ == "__main__":
     files = sorted(Path(base_dir).glob("*.[Pp][Nn][Gg]"), key=lambda x: x.name.lower())
 
     print("-" * 80 + "Start convert tga" + "-" * 80)
     for file in files:
         convert_png_to_tga(file)
-
 
     print()
     print("-" * 80 + "Start compile product" + "-" * 80)
@@ -181,4 +197,3 @@ if __name__ == "__main__":
     for file in files:
         if file.name.startswith(CBG_file):
             convert_png_to_cbg(file)
-

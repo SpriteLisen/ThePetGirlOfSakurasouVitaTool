@@ -2,8 +2,6 @@
 
 * A script tool for processing the game Vita Sakurasou, capable of unpacking key assets from the game.
 
-
-
 ### Format Desc
 
 | Format       | Desc                                                                                                                                                                                                                                                                   |
@@ -17,3 +15,32 @@
 | *.tskd       | Task desc text file, can use [tskd_extractor.py](tskd_extractor.py) to extract => csv, [apply_translate_to_tskd.py](apply_translate_to_tskd.py) to repack *.tskd                                                                                                       |
 | *.tmd        | Team desc text file, can use [tmd_extractor.py](tmd_extractor.py) to extract => csv, [apply_translate_to_tmd.py](apply_translate_to_tmd.py) to repack *.tmd                                                                                                            |
 | *.cmed       | Ranking comment text file, can use [cmed_extractor.py](cmed_extractor.py) to extract => csv, [apply_translate_to_cmed.py](apply_translate_to_cmed.py) to repack *.cmed                                                                                                 |
+
+---------------------
+
+### CI Tool Usage Guide
+
+#### First-time Setup
+
+1. Place the original game DATA.cpk file into the project_dir/CI/Original folder before first use.
+
+2. Execute the extraction command:
+
+```shell
+python auto_ci.py extract
+```
+
+#### Subsequent Usage
+
+After successful extraction, as long as you don't delete the CI folder, you can directly execute the repack command:
+
+```shell
+python auto_ci.py repack
+```
+
+#### Output Location
+
+After the process completes, the rePatch patch will be placed in the project_dir/CI/Product folder.
+
+
+> Note: The extract command only needs to be run once initially. For all subsequent repacking operations, you can directly use the repack command.

@@ -1,8 +1,10 @@
 import csv
+import os.path
 from m_logger import *
 from pathlib import Path
 
 use_translate = True
+
 
 def update_tipd_from_csv(csv_file, tipd_input_file, tipd_output_file):
     """
@@ -120,7 +122,8 @@ def encode_string_to_fixed_length(text, length):
 def main():
     translate_table_csv_file = "scripts/tipd_translate_table.csv"
     tipd_input_file = "scripts/tipd/origin/psv_ja/tips_list.tipd"
-    tipd_output_file = "scripts/tipd/rebuild/psv_ch/tips_list.tipd"
+    tipd_output_file = os.path.join(sys.argv[1], "tips_list.tipd") \
+        if sys.argv[1] else "scripts/tipd/rebuild/psv_ch/tips_list.tipd"
 
     update_tipd_from_csv(translate_table_csv_file, tipd_input_file, tipd_output_file)
 

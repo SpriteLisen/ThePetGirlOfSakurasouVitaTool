@@ -1,9 +1,11 @@
 import csv
+import os.path
 from m_logger import *
 from pathlib import Path
 from apply_translate_to_tipd import encode_string_to_fixed_length
 
 use_translate = True
+
 
 def update_tskd_from_csv(csv_file, tskd_input_file, tskd_output_file):
     """
@@ -100,7 +102,8 @@ def update_tskd_from_csv(csv_file, tskd_input_file, tskd_output_file):
 def main():
     translate_table_csv_file = "scripts/tskd_translate_table.csv"
     tskd_input_file = "scripts/tskd/origin/psv_ja/task_list.tskd"
-    tskd_output_file = "scripts/tskd/rebuild/psv_ch/task_list.tskd"
+    tskd_output_file = os.path.join(sys.argv[1], "task_list.tskd") \
+        if sys.argv[1] else "scripts/tskd/rebuild/psv_ch/task_list.tskd"
 
     update_tskd_from_csv(translate_table_csv_file, tskd_input_file, tskd_output_file)
 

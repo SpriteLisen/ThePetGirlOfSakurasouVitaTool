@@ -1,4 +1,5 @@
 import os
+import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import csv
@@ -376,11 +377,13 @@ def update_font(original_fnt_path, output_fnt_path,
 
 
 if __name__ == "__main__":
+    output_dir = sys.argv[1] if sys.argv[1] else "fnt/game_data/psv_ch/"
+
     configs = [
         # middle fnt config
         {
             "original_fnt": f"fnt/game_data/psv_ja/{m_fnt_name}",
-            "output_fnt": f"fnt/game_data/psv_ch/{m_fnt_name}",
+            "output_fnt": os.path.join(output_dir, m_fnt_name),
             "char_width": m_size,
             "char_height": m_size,
             "bpp": default_bpp,
@@ -391,7 +394,7 @@ if __name__ == "__main__":
         # small fnt config
         {
             "original_fnt": f"fnt/game_data/psv_ja/{s_fnt_name}",
-            "output_fnt": f"fnt/game_data/psv_ch/{s_fnt_name}",
+            "output_fnt": os.path.join(output_dir, s_fnt_name),
             "char_width": s_size,
             "char_height": s_size,
             "bpp": default_bpp,

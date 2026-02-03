@@ -571,14 +571,14 @@ def batch_rebuild_ssb_files(
 
 base_origin_dir = "scripts/ssb/origin"
 base_csv_dir = "scripts/ssb/parse"
-base_rebuild_dir = "scripts/ssb/rebuild"
+base_rebuild_dir = sys.argv[1] if sys.argv[1] else "scripts/ssb/rebuild/psv_ch"
 
 configs = [
     {
         "origin_dir": f"{base_origin_dir}/psv_ja",
         # "origin_dir": f"{base_origin_dir}/psp_ch",
         "csv_dir": f"{base_csv_dir}/psv_ja",
-        "output_dir": f"{base_rebuild_dir}/psv_ch",
+        "output_dir": f"{base_rebuild_dir}",
     }
 ]
 

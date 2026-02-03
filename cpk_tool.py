@@ -57,9 +57,8 @@ def main():
     elif args.command == 'repack':
         cmd.extend(
             [
-                "replace", "-P",
-                "-i", args.input,
-                "--codec", "LAYLA",
+                "-P", "-i", args.input,
+                # "--codec", "LAYLA",
                 "-o", args.output
             ]
         )

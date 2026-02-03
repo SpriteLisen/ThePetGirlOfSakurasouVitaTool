@@ -1,9 +1,11 @@
+import os
 import csv
 from m_logger import *
 from pathlib import Path
 from apply_translate_to_tipd import encode_string_to_fixed_length
 
 use_translate = True
+
 
 def update_tmd_from_csv(csv_file, tmd_input_file, tmd_output_file):
     """
@@ -100,7 +102,8 @@ def update_tmd_from_csv(csv_file, tmd_input_file, tmd_output_file):
 def main():
     translate_table_csv_file = "scripts/tmd_translate_table.csv"
     tmd_input_file = "scripts/tmd/origin/psv_ja/team_list.tmd"
-    tmd_output_file = "scripts/tmd/rebuild/psv_ch/team_list.tmd"
+    tmd_output_file = os.path.join(sys.argv[1], "team_list.tmd") \
+        if sys.argv[1] else "scripts/tmd/rebuild/psv_ch/team_list.tmd"
 
     update_tmd_from_csv(translate_table_csv_file, tmd_input_file, tmd_output_file)
 

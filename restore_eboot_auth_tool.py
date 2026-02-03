@@ -1,3 +1,6 @@
+import sys
+
+
 def eboot_bin_auth(eboot_file, key):
     fp_s = open(eboot_file, 'rb')
     data = bytearray(fp_s.read())
@@ -12,7 +15,7 @@ def eboot_bin_auth(eboot_file, key):
 
 
 if __name__ == "__main__":
-    eboot_file_path = "eboot/device/eboot_patched.bin"  # eboot.bin 文件
+    eboot_file_path = sys.argv[1] if sys.argv[1] else "eboot/device/eboot_patched.bin"
     auth_file_path = "eboot/device/self_auth.bin"  # 签名文件
 
     auth_file = open(auth_file_path, "rb")

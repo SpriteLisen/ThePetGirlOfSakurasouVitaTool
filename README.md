@@ -22,7 +22,7 @@
 
 #### First-time Setup
 
-1. Place the original game DATA.cpk file into the project_dir/CI/Original folder before first use.
+1. Place the original game DATA.cpk file into the `project_dir/CI/Original` folder before first use.
 
 2. Execute the extraction command:
 
@@ -40,7 +40,7 @@ python auto_ci.py repack
 
 #### Output Location
 
-After the process completes, the rePatch patch will be placed in the project_dir/CI/Product folder.
+After the process completes, the rePatch patch will be placed in the `project_dir/CI/Product` folder.
 
 
 > Note: The extract command only needs to be run once initially. For all subsequent repacking operations, you can directly use the repack command.

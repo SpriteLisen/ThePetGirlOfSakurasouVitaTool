@@ -1,5 +1,7 @@
 import re
 import csv
+import glob
+from pathlib import Path
 
 line_char_limit_len = 28
 
@@ -20,6 +22,11 @@ ignore_lines = [
     # 分支选项
     19688, 23640
 ]
+
+ignore_config = {
+    # 分支选项
+    "SCN_MAIN_2Y_0214__010_after": [53]
+}
 
 
 def clean_placeholder_text(text):
@@ -187,7 +194,11 @@ def check_csv_third_column(csv_file_path):
 
                 # 新的条件：检查 _r 前面是否是，或者。符号
                 if "_r" in third_column:
-                    if not check_all_r_positions(third_column) and row_num not in ignore_lines:
+                    if ignore_config.get(Path(csv_file_path).stem):
+                        if not check_all_r_positions(third_column) and row_num not in ignore_config[
+                            Path(csv_file_path).stem]:
+                            print(f"行 {row_num}: {third_column}")
+                    elif not check_all_r_positions(third_column) and row_num not in ignore_lines:
                         print(f"行 {row_num}: {third_column}")
 
                 # 原文有快捷引用, 但译文没有的情况
@@ -240,8 +251,8 @@ def check_csv_third_column(csv_file_path):
             if count > 1:
                 print(f"总计 {count} 行")
 
-            if line_count != 44821:
-                print("翻译文件丢失数据, 请检查是否删除了行")
+            # if line_count != 44821:
+            #     print("翻译文件丢失数据, 请检查是否删除了行")
 
     except FileNotFoundError:
         print(f"错误: 找不到文件 '{csv_file_path}'")
@@ -250,11 +261,14 @@ def check_csv_third_column(csv_file_path):
 
 
 def main():
-    csv_file_path = "../scripts/ssb_translate_table.csv"
-    print(f"检查文件: {csv_file_path}")
-    print("=" * 50)
+    files = glob.glob("../scripts/ssb/after/*.csv")
+    for file in files:
+        # csv_file_path = "../scripts/ssb_translate_table.csv"
+        csv_file_path = file
+        print(f"\n\n检查文件: {csv_file_path}")
+        print("=" * 50)
 
-    check_csv_third_column(csv_file_path)
+        check_csv_third_column(csv_file_path)
 
 
 if __name__ == "__main__":

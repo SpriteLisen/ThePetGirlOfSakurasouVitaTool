@@ -10,6 +10,7 @@ CPK_file = "DATA.CPK"
 
 base_ci_dir = "CI"
 original_dir = os.path.join(base_ci_dir, "Original")
+addition_dir = os.path.join(original_dir, "addcont")
 extract_dir = os.path.join(base_ci_dir, "Extract")
 product_dir = os.path.join(base_ci_dir, "Product")
 
@@ -33,6 +34,38 @@ extract_commands = [
             sys.executable, "cpk_tool.py", "extract",
             "-i", os.path.join(original_dir, CPK_file),
             "-o", os.path.join(extract_dir, cpk_extract_dir)
+        ]
+    ),
+    (
+        f"Extract DLC_01...",
+        [
+            sys.executable, "cpk_tool.py", "extract",
+            "-i", os.path.join(addition_dir, "DR01000000000000", CPK_file),
+            "-o", os.path.join(extract_dir, "extract_dlc01")
+        ]
+    ),
+    (
+        f"Extract DLC_02...",
+        [
+            sys.executable, "cpk_tool.py", "extract",
+            "-i", os.path.join(addition_dir, "DR02000000000000", CPK_file),
+            "-o", os.path.join(extract_dir, "extract_dlc02")
+        ]
+    ),
+    (
+        f"Extract DLC_03...",
+        [
+            sys.executable, "cpk_tool.py", "extract",
+            "-i", os.path.join(addition_dir, "DR03000000000000", CPK_file),
+            "-o", os.path.join(extract_dir, "extract_dlc03")
+        ]
+    ),
+    (
+        f"Extract DLC_04...",
+        [
+            sys.executable, "cpk_tool.py", "extract",
+            "-i", os.path.join(addition_dir, "DR04000000000000", CPK_file),
+            "-o", os.path.join(extract_dir, "extract_dlc04")
         ]
     ),
 ]

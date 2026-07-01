@@ -24,7 +24,27 @@
 
 1. Place the original game `DATA.cpk` file into the `project_dir/CI/Original` folder before first use.
 
-2. Execute the extraction command:
+2. Place the original dlc `DATA.cpk` file into the `project_dir/CI/Original/addcont` folder before first use. 
+ 
+file tree like this:
+
+```
+CI/Original/
+│
+├── addcont
+│ └── DR01000000000000
+│   └── DATA.cpk
+│ └── DR02000000000000
+│   └── DATA.cpk
+│ └── DR03000000000000
+│   └── DATA.cpk
+│ └── DR04000000000000
+│   └── DATA.cpk
+│
+└── DATA.cpk
+```
+
+3. Execute the extraction command:
 
 ```shell
 python auto_ci.py extract

@@ -101,6 +101,10 @@ def process_csv_files(folder1, folder2, output_file):
                     if col2.lower().endswith('.hca'):
                         continue
 
+                    # 跳过以 .adx 结尾的内容
+                    if col2.lower().endswith('.adx'):
+                        continue
+
                     # 跳过分割线
                     if col2.lower().startswith('-----------------------------------'):
                         continue

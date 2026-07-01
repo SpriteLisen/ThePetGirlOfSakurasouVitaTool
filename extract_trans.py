@@ -37,6 +37,10 @@ if __name__ == "__main__":
                 if col2.lower().endswith('.hca'):
                     continue
 
+                # 跳过以 .adx 结尾的内容
+                if col2.lower().endswith('.adx'):
+                    continue
+
                 # 跳过分割线
                 if col2.lower().startswith('-----------------------------------'):
                     start = True

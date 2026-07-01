@@ -1,5 +1,6 @@
 import os
 import sys
+import glob
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 import csv
@@ -41,6 +42,18 @@ ignore_chars = [
 ]
 
 
+def parse_dlc_text(dlc_idx: str, characters):
+    csv_files = sorted(glob.glob(f"scripts/dlc/extract/{dlc_idx}/*.csv"))
+    for csv_file in csv_files:
+        with open(csv_file, 'r', encoding='utf-8-sig') as f:
+            reader = csv.reader(f)
+            for row in reader:
+                if len(row) > 2:
+                    text = row[2].strip().replace("_r", "")
+                    if text:
+                        characters.update(text)
+
+
 def read_characters_from_csv():
     characters = set()
 
@@ -71,6 +84,12 @@ def read_characters_from_csv():
                 text = row[2].strip().replace("_r", "")
                 if text:
                     characters.update(text)
+
+    # 解析 dlc 中的文本字符
+    parse_dlc_text("01", characters)
+    parse_dlc_text("02", characters)
+    parse_dlc_text("03", characters)
+    parse_dlc_text("04", characters)
 
     # 解析 cmed 的字符
     with open("scripts/cmed_translate_table.csv", 'r', encoding='utf-8-sig') as f:

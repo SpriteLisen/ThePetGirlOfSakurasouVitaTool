@@ -17,15 +17,21 @@ product_dir = os.path.join(base_ci_dir, "Product")
 cpk_extract_dir = "extract_data"
 
 patched_elf_file = "eboot/device/eboot_patched.elf"
-output_eboot_file = os.path.join(product_dir, GAME_ID, "eboot.bin")
+output_eboot_file = os.path.join(product_dir, "app", GAME_ID, "eboot.bin")
 
 Path(original_dir).mkdir(parents=True, exist_ok=True)
 Path(extract_dir).mkdir(parents=True, exist_ok=True)
 Path(
     os.path.join(
-        product_dir, GAME_ID, GAME_FILES_DIR
+        product_dir, "app", GAME_ID, GAME_FILES_DIR
     )
 ).mkdir(parents=True, exist_ok=True)
+for i in range(4):
+    Path(
+        os.path.join(
+            product_dir, "addcont", GAME_ID, f"DR0{i + 1}000000000000", GAME_FILES_DIR
+        )
+    ).mkdir(parents=True, exist_ok=True)
 
 extract_commands = [
     (
@@ -86,7 +92,46 @@ repack_commands = [
     (
         f"Rebuild ssb files ...",
         [
-            sys.executable, "apply_translate_to_ssb.py", os.path.join(extract_dir, cpk_extract_dir)
+            sys.executable, "apply_translate_to_ssb.py",
+            "scripts/ssb/origin/psv_ja", "scripts/ssb/parse/psv_ja",
+            os.path.join(extract_dir, cpk_extract_dir),
+            "scripts/ssb_translate_table.csv"
+        ]
+    ),
+    (
+        f"Rebuild dlc_01 ssb files ...",
+        [
+            sys.executable, "apply_translate_to_ssb.py",
+            "scripts/dlc/origin/01", "scripts/dlc/parse/01",
+            os.path.join(extract_dir, "extract_dlc01"),
+            "scripts/dlc/merge/dlc_01.csv"
+        ]
+    ),
+    (
+        f"Rebuild dlc_02 ssb files ...",
+        [
+            sys.executable, "apply_translate_to_ssb.py",
+            "scripts/dlc/origin/02", "scripts/dlc/parse/02",
+            os.path.join(extract_dir, "extract_dlc02"),
+            "scripts/dlc/merge/dlc_02.csv"
+        ]
+    ),
+    (
+        f"Rebuild dlc_03 ssb files ...",
+        [
+            sys.executable, "apply_translate_to_ssb.py",
+            "scripts/dlc/origin/03", "scripts/dlc/parse/03",
+            os.path.join(extract_dir, "extract_dlc03"),
+            "scripts/dlc/merge/dlc_03.csv"
+        ]
+    ),
+    (
+        f"Rebuild dlc_04 ssb files ...",
+        [
+            sys.executable, "apply_translate_to_ssb.py",
+            "scripts/dlc/origin/04", "scripts/dlc/parse/04",
+            os.path.join(extract_dir, "extract_dlc04"),
+            "scripts/dlc/merge/dlc_04.csv"
         ]
     ),
     (
@@ -118,7 +163,39 @@ repack_commands = [
         [
             sys.executable, "cpk_tool.py", "repack",
             "-i", os.path.join(extract_dir, cpk_extract_dir),
-            "-o", os.path.join(product_dir, GAME_ID, GAME_FILES_DIR, CPK_file)
+            "-o", os.path.join(product_dir, "app", GAME_ID, GAME_FILES_DIR, CPK_file)
+        ]
+    ),
+    (
+        f"Repack dlc_01 {CPK_file} ...",
+        [
+            sys.executable, "cpk_tool.py", "repack",
+            "-i", os.path.join(extract_dir, "extract_dlc01"),
+            "-o", os.path.join(product_dir, "addcont", GAME_ID, "DR01000000000000", GAME_FILES_DIR, CPK_file)
+        ]
+    ),
+    (
+        f"Repack dlc_02 {CPK_file} ...",
+        [
+            sys.executable, "cpk_tool.py", "repack",
+            "-i", os.path.join(extract_dir, "extract_dlc02"),
+            "-o", os.path.join(product_dir, "addcont", GAME_ID, "DR02000000000000", GAME_FILES_DIR, CPK_file)
+        ]
+    ),
+    (
+        f"Repack dlc_03 {CPK_file} ...",
+        [
+            sys.executable, "cpk_tool.py", "repack",
+            "-i", os.path.join(extract_dir, "extract_dlc03"),
+            "-o", os.path.join(product_dir, "addcont", GAME_ID, "DR03000000000000", GAME_FILES_DIR, CPK_file)
+        ]
+    ),
+    (
+        f"Repack dlc_04 {CPK_file} ...",
+        [
+            sys.executable, "cpk_tool.py", "repack",
+            "-i", os.path.join(extract_dir, "extract_dlc04"),
+            "-o", os.path.join(product_dir, "addcont", GAME_ID, "DR04000000000000", GAME_FILES_DIR, CPK_file)
         ]
     ),
     (

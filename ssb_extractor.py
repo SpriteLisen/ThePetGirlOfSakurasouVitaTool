@@ -283,17 +283,27 @@ def batch_process_ssb_files(
             log_warn(f"  - {failed_file}")
 
 
-base_origin_dir = "scripts/ssb/origin"
-base_csv_dir = "scripts/ssb/parse"
+# base_origin_dir = "scripts/ssb/origin"
+# base_csv_dir = "scripts/ssb/parse"
+#
+# configs = [
+#     {
+#         "input_dir": f"{base_origin_dir}/psp_ch",
+#         "output_dir": f"{base_csv_dir}/psp_ch",
+#     },
+#     {
+#         "input_dir": f"{base_origin_dir}/psv_ja",
+#         "output_dir": f"{base_csv_dir}/psv_ja",
+#     }
+# ]
+
+base_origin_dir = "scripts/dlc/origin/01"
+base_csv_dir = "scripts/dlc/parse/01"
 
 configs = [
     {
-        "input_dir": f"{base_origin_dir}/psp_ch",
-        "output_dir": f"{base_csv_dir}/psp_ch",
-    },
-    {
-        "input_dir": f"{base_origin_dir}/psv_ja",
-        "output_dir": f"{base_csv_dir}/psv_ja",
+        "input_dir": f"{base_origin_dir}",
+        "output_dir": f"{base_csv_dir}",
     }
 ]
 

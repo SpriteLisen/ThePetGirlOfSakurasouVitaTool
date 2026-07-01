@@ -11,7 +11,7 @@ use_translate_to_ssb = True
 
 
 class SSBFileRebuilder:
-    def __init__(self):
+    def __init__(self, trans_file):
         self.separator_pattern = bytes([
             0x00, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
         ])
@@ -23,17 +23,14 @@ class SSBFileRebuilder:
         self.portrait_pattern1 = bytes([
             0xE2, 0x98, 0x85, 0xE2, 0x98, 0x85, 0xE2, 0x98, 0x85, 0x20, 0x20, 0xEF, 0xBC, 0xBB, 0x20, 0xE6,
             0x8C, 0x87, 0xE5, 0xAE, 0x9A, 0x20, 0xEF, 0xBC, 0xBD, 0xE7, 0xAB, 0x8B, 0xE3, 0x81, 0xA1, 0xE7,
-            0xB5, 0xB5, 0x20, 0x3D, 0x20, 0x00, 0x00, 0x00, 0x0A, 0x0A, 0x00, 0x00
         ])
         self.portrait_pattern2 = bytes([
-            0xE2, 0x98, 0x85, 0xE6, 0x9C, 0xAA, 0xE5, 0xAE, 0x9A, 0xE7, 0xBE, 0xA9, 0xE2, 0x98, 0x85, 0x00,
-            0x0A, 0xE2, 0x98, 0x85, 0xE2, 0x98, 0x85, 0xE2, 0x98, 0x85, 0x0A, 0xE2, 0x98, 0x85, 0xE2, 0x98,
-            0x85, 0xE2, 0x98, 0x85, 0x0A
+            0xE2, 0x98, 0x85, 0xE6, 0x9C, 0xAA, 0xE5, 0xAE, 0x9A, 0xE7, 0xBE, 0xA9, 0xE2, 0x98, 0x85, 0x00
         ])
 
-        self._load_translation_tables()
+        self._load_translation_tables(trans_file)
 
-    def _load_translation_tables(self):
+    def _load_translation_tables(self, trans_file):
         """加载翻译对照表和常量表"""
         # 加载常量表
         constant_file = "scripts/translate_constant.csv"
@@ -53,7 +50,7 @@ class SSBFileRebuilder:
             log_warn(f"常量表文件不存在: {constant_file}")
 
         # 初始化翻译对照表读取器
-        translate_file = "scripts/ssb_translate_table.csv"
+        translate_file = trans_file
         if os.path.exists(translate_file):
             try:
                 self.translate_table_reader = open(translate_file, 'r', encoding='utf-8')
@@ -108,6 +105,7 @@ class SSBFileRebuilder:
             if (original_text.startswith(' START :') or
                     original_text.startswith(' END   :') or
                     original_text.lower().endswith('.hca') or
+                    original_text.lower().endswith('.adx') or
                     original_text.lower().startswith('-----------------------------------') or
                     "★★★" in original_text or "* padding" in original_text):
                 return original_text
@@ -469,7 +467,7 @@ class SSBFileRebuilder:
                         current_position += padding_needed
 
                 # 忽略前置数据, 前置数据不开启补齐模式, 只有内容数据才进行补齐
-                if not start_append_padding_mode and text_content.endswith(".hca"):
+                if not start_append_padding_mode and (text_content.endswith(".hca") or text_content.endswith(".adx")):
                     start_append_padding_mode = True
 
             # 4. 在写入文件之前处理立绘引用
@@ -510,9 +508,10 @@ def batch_rebuild_ssb_files(
         origin_dir: str,
         csv_dir: str,
         output_dir: str,
+        trans_file: str,
 ):
     """批量重建SSB文件"""
-    rebuilder = SSBFileRebuilder()
+    rebuilder = SSBFileRebuilder(trans_file)
 
     # 确保输出目录存在
     os.makedirs(output_dir, exist_ok=True)
@@ -569,16 +568,17 @@ def batch_rebuild_ssb_files(
             log_warn(f"  - {failed_file}")
 
 
-base_origin_dir = "scripts/ssb/origin"
-base_csv_dir = "scripts/ssb/parse"
-base_rebuild_dir = sys.argv[1] if sys.argv[1] else "scripts/ssb/rebuild/psv_ch"
+base_origin_dir = sys.argv[1] if sys.argv[1] else "scripts/ssb/origin"
+base_csv_dir = sys.argv[2] if sys.argv[2] else "scripts/ssb/parse"
+base_rebuild_dir = sys.argv[3] if sys.argv[3] else "scripts/ssb/rebuild/psv_ch"
+base_trans_file = sys.argv[4] if sys.argv[4] else "scripts/ssb_translate_table.csv"
 
 configs = [
     {
-        "origin_dir": f"{base_origin_dir}/psv_ja",
-        # "origin_dir": f"{base_origin_dir}/psp_ch",
-        "csv_dir": f"{base_csv_dir}/psv_ja",
+        "origin_dir": f"{base_origin_dir}",
+        "csv_dir": f"{base_csv_dir}",
         "output_dir": f"{base_rebuild_dir}",
+        "trans_file": f"{base_trans_file}",
     }
 ]
 
@@ -588,4 +588,5 @@ if __name__ == "__main__":
             origin_dir=config["origin_dir"],
             csv_dir=config["csv_dir"],
             output_dir=config["output_dir"],
+            trans_file=config["trans_file"],
         )

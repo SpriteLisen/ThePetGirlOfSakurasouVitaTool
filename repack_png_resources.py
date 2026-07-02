@@ -44,6 +44,10 @@ gxt_files = [
     "title_logo",
     "title_parts",
     "title_start",
+    "dlc_story_name01",
+    "dlc_story_name02",
+    "dlc_story_name03",
+    "dlc_story_name04",
 ]
 
 # Start with
@@ -54,6 +58,7 @@ LC_file_loc = "LC_"
 
 # Start with
 CBG_file = "BG_TUT"
+DLC_CBG_file = "BG_DR"
 
 prefix_gxt = ".gxt"
 prefix_loc = ".loc"
@@ -195,5 +200,5 @@ if __name__ == "__main__":
     print("-" * 80 + "Start compile png => cbg product" + "-" * 80)
     files = sorted(Path(base_dir).glob("*.[Pp][Nn][Gg]"), key=lambda x: x.name.lower())
     for file in files:
-        if file.name.startswith(CBG_file):
+        if file.name.startswith(CBG_file) or file.name.startswith(DLC_CBG_file):
             convert_png_to_cbg(file)

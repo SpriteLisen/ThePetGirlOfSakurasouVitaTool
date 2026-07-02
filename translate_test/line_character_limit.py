@@ -25,7 +25,14 @@ ignore_lines = [
 
 ignore_config = {
     # 分支选项
-    "SCN_MAIN_2Y_0214__010_after": [53]
+    "SCN_MAIN_2Y_0214__010_after": [53],
+    "SCN_MAIN_2Y_0214__020_after": [15],
+
+    # 气泡选项
+    "SCN_SNNM_1Y_1126x_020": [64, 66],
+
+    # 原始脚本人名错误纠正
+    "SCN_SRYU_2Y_0128x_020": [102],
 }
 
 
@@ -73,7 +80,7 @@ def check_all_r_positions(text):
 
         prev_char = text[pos - 1]
         # 检查前面字符是否是指定的标点符号
-        if prev_char not in '，。！…？、」　～':
+        if prev_char not in '，。！…？、」　～―':
             return False
 
     return True
@@ -170,6 +177,8 @@ def check_csv_third_column(csv_file_path):
     """
     读取CSV文件的第三列，按'_r'拆分，检查是否有超过28个字符的情况
     """
+    csv_file_steam = Path(csv_file_path).stem
+    
     try:
         with open(csv_file_path, 'r', encoding='utf-8') as file:
             csv_reader = csv.reader(file)
@@ -194,9 +203,9 @@ def check_csv_third_column(csv_file_path):
 
                 # 新的条件：检查 _r 前面是否是，或者。符号
                 if "_r" in third_column:
-                    if ignore_config.get(Path(csv_file_path).stem):
+                    if ignore_config.get(csv_file_steam):
                         if not check_all_r_positions(third_column) and row_num not in ignore_config[
-                            Path(csv_file_path).stem]:
+                            csv_file_steam]:
                             print(f"行 {row_num}: {third_column}")
                     elif not check_all_r_positions(third_column) and row_num not in ignore_lines:
                         print(f"行 {row_num}: {third_column}")
@@ -228,7 +237,8 @@ def check_csv_third_column(csv_file_path):
                         break  # 只打印一次该行
 
                 # 校验名称翻译是否正确
-                check_name(row_num, row[1], row[2])
+                if not ignore_config.get(csv_file_steam) or (row_num not in ignore_config.get(csv_file_steam)):
+                    check_name(row_num, row[1], row[2])
 
                 # 校验叫法
                 if row_num not in ignore_lines:

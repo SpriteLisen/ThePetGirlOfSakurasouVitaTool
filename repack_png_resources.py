@@ -65,10 +65,10 @@ prefix_loc = ".loc"
 prefix_tga = ".tga"
 prefix_cbg = ".cbg"
 
-base_dir = "images/modified/png"
+base_dir = sys.argv[1] if sys.argv[1] else "images/modified/png"
 tga_dir = "images/modified/tga"
 gxttl_dir = "images/modified/gxttl"
-product_dir = sys.argv[1] if sys.argv[1] else "images/modified/product"
+product_dir = sys.argv[2] if sys.argv[2] else "images/modified/product"
 cbg_dir = "images/origin/cbg"
 
 

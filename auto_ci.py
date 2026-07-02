@@ -80,7 +80,31 @@ repack_commands = [
     (
         f"Rebuild png resources ...",
         [
-            sys.executable, "repack_png_resources.py", os.path.join(extract_dir, cpk_extract_dir)
+            sys.executable, "repack_png_resources.py", "images/modified/png", os.path.join(extract_dir, cpk_extract_dir)
+        ]
+    ),
+    (
+        f"Rebuild dlc_01 png resources ...",
+        [
+            sys.executable, "repack_png_resources.py", "images/modified/dlc/01", os.path.join(extract_dir, "extract_dlc01")
+        ]
+    ),
+    (
+        f"Rebuild dlc_02 png resources ...",
+        [
+            sys.executable, "repack_png_resources.py", "images/modified/dlc/02", os.path.join(extract_dir, "extract_dlc02")
+        ]
+    ),
+    (
+        f"Rebuild dlc_03 png resources ...",
+        [
+            sys.executable, "repack_png_resources.py", "images/modified/dlc/03", os.path.join(extract_dir, "extract_dlc03")
+        ]
+    ),
+    (
+        f"Rebuild dlc_04 png resources ...",
+        [
+            sys.executable, "repack_png_resources.py", "images/modified/dlc/04", os.path.join(extract_dir, "extract_dlc04")
         ]
     ),
     (

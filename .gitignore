@@ -1,7 +1,7 @@
 /CI/
 /images/modified/gxttl
 /images/modified/tga
-
+import csv.py
 __pycache__/
 *.pyc
 *.pyo 

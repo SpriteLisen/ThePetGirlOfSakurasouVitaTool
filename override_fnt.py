@@ -188,7 +188,7 @@ def make_single_glyph_image_pil(char, char_width, char_height):
 
         # 统一基线：所有字符的x高度线对齐
         # 假设x高度大约是字体大小的0.6倍
-        x_height = font_size * 0.6
+        x_height = font_size * 0.58
         # 根据不同的字体来设定 baseline
         # x_height = font_size * 0.53
         # x高度线应该在图像中心

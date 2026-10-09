@@ -177,36 +177,17 @@ def make_single_glyph_image_pil(char, char_width, char_height):
     font_size = char_height - 2
     font = ImageFont.truetype(ttf_path, font_size)
 
-    try:
-        # 获取字符bbox
-        left, top, right, bottom = draw.textbbox((0, 0), char, font=font)
-        text_width = right - left
-        text_height = bottom - top
+    left, top, right, bottom = draw.textbbox((0, 0), char, font=font, anchor="ls")
+    text_width = right - left
+    text_height = bottom - top
+    x = (char_width - text_width) // 2 - left
 
-        # 水平居中
-        x = (char_width - text_width) // 2 - left
+    # 居中放置字体行框，所有字符共用基线并保留字形自身的上下留白。
+    ascent, descent = font.getmetrics()
+    y = (char_height - ascent - descent) // 2 + ascent
 
-        # 统一基线：所有字符的x高度线对齐
-        # 假设x高度大约是字体大小的0.6倍
-        x_height = font_size * 0.58
-        # 根据不同的字体来设定 baseline
-        # x_height = font_size * 0.53
-        # x高度线应该在图像中心
-        x_height_line = char_height // 2
-        # 计算y位置：字符的x高度应该在x_height_line位置
-        y = x_height_line - x_height
-
-        print(f"字符 '{char}' (Unicode: U+{ord(char):04X}): 位置({x},{y:.0f}), 尺寸({text_width}x{text_height})")
-
-    except Exception as e:
-        print(f"使用固定基线: {e}")
-        # 固定基线方法
-        x = char_width // 2
-        y = char_height // 2 - 4  # 向上偏移4像素
-        draw.text((x, y), char, fill=(255, 255, 255, 255), font=font, anchor="mm")
-        return img
-
-    draw.text((x, y), char, fill=(255, 255, 255, 255), font=font)
+    # print(f"字符 '{char}' (Unicode: U+{ord(char):04X}): 基线({x},{y}), 尺寸({text_width}x{text_height})")
+    draw.text((x, y), char, fill=(255, 255, 255, 255), font=font, anchor="ls")
     return img
 
 

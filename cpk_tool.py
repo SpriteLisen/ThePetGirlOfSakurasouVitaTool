@@ -58,7 +58,7 @@ def main():
         cmd.extend(
             [
                 "-P", "-i", args.input,
-                # "--codec", "LAYLA",
+                "--codec", "LAYLA",
                 "-o", args.output
             ]
         )

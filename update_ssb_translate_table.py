@@ -9,7 +9,6 @@ from typing import Dict, Iterable, List, Sequence, Tuple
 ROOT = Path(__file__).resolve().parent
 INPUT_DIRS = (
     ROOT / "scripts" / "ssb" / "after",
-    ROOT / "scripts" / "ssb" / "after_extra",
     ROOT / "scripts" / "ssb" / "final",
 )
 TARGET_PATH = ROOT / "scripts" / "ssb_translate_table.csv"

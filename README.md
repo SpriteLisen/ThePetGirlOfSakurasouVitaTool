@@ -2,6 +2,11 @@
 
 * A script tool for processing the game Vita Sakurasou, capable of unpacking key assets from the game.
 
+### Showcase
+
+![2025-12-11-181732-864420.png](screenshots/2025-12-11-181732-864420.png)
+![2025-12-11-182611-415568.png](screenshots/2025-12-11-182611-415568.png)
+
 ### Format Desc
 
 | Format       | Desc                                                                                                                                                                                                                                                                   |
@@ -24,8 +29,8 @@
 
 1. Place the original game `DATA.cpk` file into the `project_dir/CI/Original` folder before first use.
 
-2. Place the original dlc `DATA.cpk` file into the `project_dir/CI/Original/addcont` folder before first use. 
- 
+2. Place the original dlc `DATA.cpk` file into the `project_dir/CI/Original/addcont` folder before first use.
+
 file tree like this:
 
 ```
@@ -63,7 +68,8 @@ python auto_ci.py repack
 After the process completes, the rePatch patch will be placed in the `project_dir/CI/Product` folder.
 
 
-> Note: The extract command only needs to be run once initially. For all subsequent repacking operations, you can directly use the repack command.
+> Note: The extract command only needs to be run once initially. For all subsequent repacking operations, you can
+> directly use the repack command.
 
 
 ---------------------

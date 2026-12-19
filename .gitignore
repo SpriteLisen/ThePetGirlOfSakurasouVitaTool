@@ -4,4 +4,5 @@
 import csv.py
 __pycache__/
 *.pyc
-*.pyo 
+*.pyo
+/.cache/texture_repack/

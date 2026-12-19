@@ -11,7 +11,7 @@
 
 | Format       | Desc                                                                                                                                                                                                                                                                   |
 |--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| *.gxt, *.loc | Image file format, can use [ScarletConvert](tools/ScarletConvert) to extract => png (actually, *.loc is a *.gxt file) <br/><br/> *.png can use [ImageMagick](tools/ImageMagick) convert *.png => *.tga first, then use [psp2gxt](tools/psp2gxt) convert *.tga => *.gxt |
+| *.gxt, *.loc | Image file format, can use [ScarletConvert](tools/ScarletConvert) to extract => png (actually, *.loc is a *.gxt file) <br/><br/> Use [repack_png_resources.py](repack_png_resources.py) to rebuild PNG resources: Pillow writes TGA directly, then [psp2gxt](tools/psp2gxt) converts TGA => GXT. |
 | *.gxttl      | Image tile file group format ([Format desc](format_desc/XTTL_desc.md)), can use [ScarletConvert](tools/ScarletConvert) to extract => png <br/><br/> *.png can use [gxttl_tool.py](gxttl_tool.py) repack *.png => *.gxttl                                               |
 | *.csu, *.cbg | Image group pack file, can use [ScarletConvert](tools/ScarletConvert) to extract => png                                                                                                                                                                                |
 | *.cpk        | Total compression pack file, can use [YACpkTool](tools/YACpkTool) to extract & repack                                                                                                                                                                                  |
@@ -76,7 +76,7 @@ After the process completes, the rePatch patch will be placed in the `project_di
 
 ## Thanks
 
-[ImageMagick](https://github.com/ImageMagick/ImageMagick/)
+[Pillow](https://github.com/python-pillow/Pillow)
 
 [Scarlet](https://github.com/xdanieldzd/Scarlet)
 

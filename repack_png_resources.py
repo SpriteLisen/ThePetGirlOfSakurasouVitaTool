@@ -1,10 +1,11 @@
-import os
+import argparse
 import sys
-import platform
-import subprocess
+import time
 from pathlib import Path
-from struct import unpack
+from struct import unpack_from
+
 from gxttl_tool import GXTTL
+from texture_converter import DEFAULT_CACHE_DIR, TextureConverter, atomic_write
 
 gxt_files = [
     "action_choice_parts",
@@ -62,143 +63,70 @@ DLC_CBG_file = "BG_DR"
 
 prefix_gxt = ".gxt"
 prefix_loc = ".loc"
-prefix_tga = ".tga"
 prefix_cbg = ".cbg"
 
-base_dir = sys.argv[1] if sys.argv[1] else "images/modified/png"
-tga_dir = "images/modified/tga"
-gxttl_dir = "images/modified/gxttl"
-product_dir = sys.argv[2] if sys.argv[2] else "images/modified/product"
-cbg_dir = "images/origin/cbg"
 
-
-def get_command_prefix() -> list:
-    command = []
-    system = platform.system()
-
-    if system == "Darwin" or system == "Linux":
-        command.append("wine")
-
-    return command
-
-
-def convert_png_to_tga(png_file):
-    os.makedirs(tga_dir, exist_ok=True)
-
-    try:
-        command = get_command_prefix()
-        command.extend(
-            [
-                r"./tools/ImageMagick/magick.exe", png_file,
-                f"{tga_dir}/{png_file.stem}{prefix_tga}"
-            ]
-        )
-
-        # 执行 ImageMagick 转换命令
-        subprocess.run(
-            command,
-            check=True,
-            capture_output=True,
-            # text=True
-        )
-        print(f"Convert {png_file.name} to tga succeed!")
-    except subprocess.CalledProcessError as e:
-        raise RuntimeError(f"Convert tga failed: {e} => {e.stderr}")
-    except FileNotFoundError:
-        raise RuntimeError("Not find ImageMagick.")
-
-
-def convert_tga_to_gxt(tga_file, is_loc=False):
-    try:
-        command = get_command_prefix()
-        command.extend(
-            [
-                r"./tools/psp2gxt/psp2gxt.exe", "-i", tga_file, "-o",
-                f"{product_dir}/{tga_file.stem}{prefix_loc if is_loc else prefix_gxt}"
-            ]
-        )
-
-        # 执行 psp2gxt 转换命令
-        subprocess.run(
-            command,
-            check=True,
-            capture_output=True,
-            # text=True
-        )
-        print(f"Convert {tga_file.name} to {'loc' if is_loc else 'gxt'} succeed!")
-    except subprocess.CalledProcessError as e:
-        raise RuntimeError(f"Convert {'loc' if is_loc else 'gxt'} failed: {e} => {e.stderr}")
-    except FileNotFoundError:
-        raise RuntimeError("Not find psp2gxt.")
-
-
-def compile_to_product(tga_file):
-    os.makedirs(product_dir, exist_ok=True)
-
-    # To gxt
-    if tga_file.stem in gxt_files or tga_file.name.startswith(common_file_gxt):
-        convert_tga_to_gxt(tga_file)
-    # To loc
-    elif tga_file.stem.startswith(LC_file_loc) or tga_file.stem.startswith(LC_file_loc.lower()):
-        convert_tga_to_gxt(tga_file, is_loc=True)
-    # To gxttl
-    elif tga_file.stem.startswith("logo_dontcopy"):
-        convert_png_to_gxttl(file)
-
-
-def convert_png_to_cbg(png_file):
-    with open(os.path.join(cbg_dir, png_file.stem + ".cbg"), "rb") as cbg_file:
-        cbg_header = cbg_file.read(0x20)
-
-        cbg_file.seek(0x38)
-        tile_x, = unpack("<I", cbg_file.read(4))
-        tile_y, = unpack("<I", cbg_file.read(4))
-
-        gxttl = GXTTL(grid_cols=tile_x, grid_rows=tile_y)
-        Path(gxttl_dir).mkdir(parents=True, exist_ok=True)
-        gxttl_file_path = os.path.join(gxttl_dir, f"{png_file.stem}.gxttl")
-        result = gxttl.process_png_to_gxttl(png_file, gxttl_file_path)
-        if result:
-            with open(gxttl_file_path, "rb") as gxttl_file:
-                gxttl_data = gxttl_file.read()
-
-                with open(os.path.join(product_dir, f"{png_file.stem}{prefix_cbg}"), "wb") as output_cbg_file:
-                    output_cbg_file.write(cbg_header)
-                    output_cbg_file.write(gxttl_data)
-                    print(f'Convert {png_file.name} to cbg succeed!')
+def repack_resources(base_dir, product_dir, cbg_dir="images/origin/cbg", converter=None):
+    base_dir, product_dir, cbg_dir = Path(base_dir), Path(product_dir), Path(cbg_dir)
+    if not base_dir.is_dir():
+        raise FileNotFoundError(f"PNG input directory does not exist: {base_dir}")
+    converter = converter if converter is not None else TextureConverter()
+    product_dir.mkdir(parents=True, exist_ok=True)
+    # Process only this package's inputs; old intermediate TGAs are never scanned.
+    files = sorted((p for p in base_dir.iterdir() if p.is_file() and p.suffix.lower() == ".png"),
+                   key=lambda p: p.name.lower())
+    started = time.monotonic()
+    built = 0
+    initial_hits, initial_converted = converter.cache_hits, converter.converted
+    for index, source in enumerate(files, 1):
+        stem = source.stem
+        print(f"[{index}/{len(files)}] {source.name}", flush=True)
+        if stem in gxt_files or stem.startswith(common_file_gxt):
+            converter.convert_file(source, product_dir / (stem + prefix_gxt))
+        elif stem.startswith((LC_file_loc, LC_file_loc.lower())):
+            converter.convert_file(source, product_dir / (stem + prefix_loc))
+        elif stem.startswith("logo_dontcopy"):
+            group = GXTTL(grid_cols=15, grid_rows=9, converter=converter)
+            if not group.process_png_to_gxttl(source, product_dir / (stem + ".gxttl")):
+                raise RuntimeError(f"Failed to compile {source.name}")
+        elif stem.startswith((CBG_file, DLC_CBG_file)):
+            with (cbg_dir / (stem + prefix_cbg)).open('rb') as original_file:
+                original = original_file.read(0x40)
+            if len(original) < 0x40:
+                raise ValueError(f"CBG header is too short: {stem}")
+            cols, rows = unpack_from("<II", original, 0x38)
+            group = GXTTL(grid_cols=cols, grid_rows=rows, converter=converter)
+            # Assemble in memory so a failed conversion cannot truncate a product.
+            group.split_png_to_tiles(source)
+            group.convert_tiles_to_gxt()
+            atomic_write(product_dir / (stem + prefix_cbg), original[:0x20] + group.create_gxttl_bytes())
         else:
-            print("Convert to cbg error.")
+            print(f"Skip unsupported resource: {source.name}")
+            continue
+        built += 1
+    print(f"Built {built} resources in {time.monotonic() - started:.2f}s; "
+          f"GXT conversions: {converter.converted - initial_converted}, "
+          f"cache hits: {converter.cache_hits - initial_hits}", flush=True)
 
 
-def convert_png_to_gxttl(png_file):
-    tile_x, tile_y = 15, 9
-
-    gxttl = GXTTL(grid_cols=tile_x, grid_rows=tile_y)
-    Path(gxttl_dir).mkdir(parents=True, exist_ok=True)
-    gxttl_file_path = os.path.join(product_dir, f"{png_file.stem}.gxttl")
-    result = gxttl.process_png_to_gxttl(png_file, gxttl_file_path)
-    if result:
-        print(f'Convert {png_file.name} to gxttl succeed!')
-    else:
-        print("Convert to cbg error.")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Rebuild this package's PNG textures using native TGA and cached GXT conversion")
+    parser.add_argument("base_dir", nargs="?", default="images/modified/png")
+    parser.add_argument("product_dir", nargs="?", default="images/modified/product")
+    parser.add_argument("--cbg-dir", default="images/origin/cbg")
+    parser.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    parser.add_argument("--no-cache", action="store_true", help="Force texture encoding without reading or writing the cache")
+    parser.add_argument("--wine-timeout", type=float, default=120, help="Maximum seconds per external conversion (default: 120)")
+    args = parser.parse_args(argv)
+    try:
+        converter = TextureConverter(cache_dir=None if args.no_cache else args.cache_dir,
+                                     timeout=args.wine_timeout)
+        repack_resources(args.base_dir, args.product_dir, args.cbg_dir, converter)
+    except Exception as error:
+        print(f"Texture repack failed: {error}", file=sys.stderr, flush=True)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    files = sorted(Path(base_dir).glob("*.[Pp][Nn][Gg]"), key=lambda x: x.name.lower())
-
-    print("-" * 80 + "Start convert tga" + "-" * 80)
-    for file in files:
-        convert_png_to_tga(file)
-
-    print()
-    print("-" * 80 + "Start compile product" + "-" * 80)
-    files = sorted(Path(tga_dir).glob("*.[Tt][Gg][Aa]"), key=lambda x: x.name.lower())
-    for file in files:
-        compile_to_product(file)
-
-    print()
-    print("-" * 80 + "Start compile png => cbg product" + "-" * 80)
-    files = sorted(Path(base_dir).glob("*.[Pp][Nn][Gg]"), key=lambda x: x.name.lower())
-    for file in files:
-        if file.name.startswith(CBG_file) or file.name.startswith(DLC_CBG_file):
-            convert_png_to_cbg(file)
+    sys.exit(main())

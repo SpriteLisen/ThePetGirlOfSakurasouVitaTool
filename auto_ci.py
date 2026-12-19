@@ -1,6 +1,7 @@
 import os
 import sys
 import argparse
+import platform
 import subprocess
 from pathlib import Path
 
@@ -230,7 +231,7 @@ repack_commands = [
     ),
     (
         f"Rebuild eboot ...",
-        [
+        (["wine"] if platform.system() in ("Darwin", "Linux") else []) + [
             "tools/vitasdk/vita-make-fself.exe", "-c", patched_elf_file, output_eboot_file
         ]
     ),
@@ -299,8 +300,8 @@ def main():
                 print(f"Error: {e}")
                 return -1
 
-    return -1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -42,8 +42,8 @@ ignore_chars = [
 ]
 
 
-def parse_dlc_text(dlc_idx: str, characters):
-    csv_files = sorted(glob.glob(f"scripts/dlc/extract/{dlc_idx}/*.csv"))
+def parse_dlc_text(characters):
+    csv_files = sorted(glob.glob(f"scripts/dlc/merge/*.csv"))
     for csv_file in csv_files:
         with open(csv_file, 'r', encoding='utf-8-sig') as f:
             reader = csv.reader(f)
@@ -86,10 +86,7 @@ def read_characters_from_csv():
                     characters.update(text)
 
     # 解析 dlc 中的文本字符
-    parse_dlc_text("01", characters)
-    parse_dlc_text("02", characters)
-    parse_dlc_text("03", characters)
-    parse_dlc_text("04", characters)
+    parse_dlc_text(characters)
 
     # 解析 cmed 的字符
     with open("scripts/cmed_translate_table.csv", 'r', encoding='utf-8-sig') as f:
@@ -377,7 +374,7 @@ def update_font(original_fnt_path, output_fnt_path,
 
 
 if __name__ == "__main__":
-    output_dir = sys.argv[1] if sys.argv[1] else "fnt/game_data/psv_ch/"
+    output_dir = sys.argv[1] if sys.argv[1] else "fnt/game_data/psv_ja/"
 
     configs = [
         # middle fnt config

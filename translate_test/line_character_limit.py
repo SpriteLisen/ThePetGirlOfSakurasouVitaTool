@@ -271,7 +271,7 @@ def check_csv_third_column(csv_file_path):
 
 
 def main():
-    files = glob.glob("../scripts/ssb/after/*.csv")
+    files = glob.glob("../scripts/ssb/final/*.csv")
     for file in files:
         # csv_file_path = "../scripts/ssb_translate_table.csv"
         csv_file_path = file

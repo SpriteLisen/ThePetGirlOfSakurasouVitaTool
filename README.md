@@ -2,10 +2,19 @@
 
 * A script tool for processing the game Vita Sakurasou, capable of unpacking key assets from the game.
 
+-----
+
+![Release](https://img.shields.io/badge/Release-1.0.0-green)
+![PSV](https://img.shields.io/badge/-PSVita-003791?style=flat&logo=PlayStation)
+
 ### Showcase
 
 ![2025-12-11-181732-864420.png](screenshots/2025-12-11-181732-864420.png)
 ![2025-12-11-182611-415568.png](screenshots/2025-12-11-182611-415568.png)
+![2026-12-15-230451-008340.png](screenshots/2026-12-15-230451-008340.png)
+![2026-12-17-085209-449938.png](screenshots/2026-12-17-085209-449938.png)
+![2026-12-17-184332-844503.png](screenshots/2026-12-17-184332-844503.png)
+![2026-12-17-185735-970293.png](screenshots/2026-12-17-185735-970293.png)
 
 ### Format Desc
 
@@ -65,12 +74,19 @@ python auto_ci.py repack
 
 #### Output Location
 
-After the process completes, the rePatch patch will be placed in the `project_dir/CI/Product` folder.
+After the process completes, the rePatch files will be placed in the `project_dir/CI/Product` folder.
 
 
 > Note: The extract command only needs to be run once initially. For all subsequent repacking operations, you can
 > directly use the repack command.
 
+----
+
+## Staffers
+
+Programming & Graphics: [Lisen](https://github.com/SpriteLisen)
+
+Editing & Proofreading: [Akiseherol](https://space.bilibili.com/2884624)
 
 ---------------------
 
@@ -85,3 +101,7 @@ After the process completes, the rePatch patch will be placed in the `project_di
 [VitaSDK](https://github.com/vitasdk/)
 
 [SakurasouTranslateTool](https://github.com/IchinichiQ/SakurasouTranslateTool)
+
+## License
+
+Please strictly comply with this project's [license](LICENSE).
